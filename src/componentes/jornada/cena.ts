@@ -12,7 +12,6 @@ import {
   PerspectiveCamera,
   Plane,
   Points,
-  Quaternion,
   Ray,
   Scene,
   ShaderMaterial,
@@ -53,9 +52,8 @@ export type OpcoesCena = {
   aoPrimeiroQuadro: () => void;
   aoFalhar: (motivo: MotivoFalha) => void;
   /**
-   * Onde a foto do Sobre fica na tela quando a câmera assenta (px da janela), se o layout
-   * a prende no lugar. O retrato em partículas é colocado exatamente ali, para a foto
-   * nascer em cima dele.
+   * Onde a foto do Sobre está na tela agora (px da janela). O retrato em partículas é
+   * colocado exatamente ali, do mesmo tamanho, para a foto nascer em cima dele.
    */
   alvoRetrato?: () => { x: number; y: number; largura: number; altura: number } | null;
 };
@@ -408,37 +406,33 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
   };
 
   // ── Retrato do Sobre sobre a foto ──
-  // Com a câmera parada na pose de repouso do Sobre, acha o ponto e o tamanho no mundo que
-  // caem exatamente no retângulo da foto. Só refaz quando o retângulo ou a tela mudam.
-  const camRepouso = new PerspectiveCamera(FOV, 1, 0.5, 6000);
+  // A cada quadro, com a câmera de agora (trilho + paralaxe do mouse), acha o ponto e o
+  // tamanho no mundo que caem exatamente no retângulo da foto do HTML. Mapa e foto saem do
+  // mesmo recorte quadrado, então ponto a ponto o retrato fica atrás da foto, do mesmo tamanho.
   const frente = new Vector3();
   const direcao = new Vector3();
   const lugarRetrato = new Vector3();
-  const giroRetrato = new Quaternion();
   let chaveAlvo = "";
   const alinharRetratoSobre = () => {
     const r = op.alvoRetrato?.();
     if (!r || r.largura < 10) return;
     const vw = canvas.clientWidth || window.innerWidth;
     const vh = canvas.clientHeight || window.innerHeight;
-    const chave = [r.x, r.y, r.largura, r.altura, vw, vh].map(Math.round).join(",");
+    const p = camera.position;
+    const q = camera.quaternion;
+    const chave = [r.x, r.y, r.largura, vw, vh, p.x * 100, p.y * 100, p.z * 100, q.x * 1e4, q.y * 1e4, q.z * 1e4, q.w * 1e4]
+      .map(Math.round)
+      .join(",");
     if (chave === chaveAlvo) return;
     chaveAlvo = chave;
-    const repouso = lista[iSobre]!;
-    camRepouso.aspect = vw / vh;
-    camRepouso.updateProjectionMatrix();
-    camRepouso.position.copy(repouso.posicao);
-    camRepouso.lookAt(repouso.alvo);
-    camRepouso.updateMatrixWorld();
-    camRepouso.getWorldDirection(frente);
-    const profundidade = new Vector3(...sobre.no).sub(camRepouso.position).dot(frente);
+    camera.getWorldDirection(frente);
+    const profundidade = Math.max(new Vector3(...sobre.no).sub(p).dot(frente), 5);
     const cx = ((r.x + r.largura / 2) / vw) * 2 - 1;
     const cy = -(((r.y + r.altura / 2) / vh) * 2 - 1);
-    direcao.set(cx, cy, 0.5).unproject(camRepouso).sub(camRepouso.position).normalize();
-    lugarRetrato.copy(camRepouso.position).addScaledVector(direcao, profundidade / direcao.dot(frente));
+    direcao.set(cx, cy, 0.5).unproject(camera).sub(p).normalize();
+    lugarRetrato.copy(p).addScaledVector(direcao, profundidade / direcao.dot(frente));
     const alturaMundo = (r.altura / vh) * 2 * profundidade * Math.tan(((FOV / 2) * Math.PI) / 180);
-    giroRetrato.copy(camRepouso.quaternion);
-    retratoSobre.posicionar(lugarRetrato, giroRetrato, alturaMundo / RETRATO);
+    retratoSobre.posicionar(lugarRetrato, q, alturaMundo / RETRATO);
   };
 
   // ── Laço ──
@@ -515,7 +509,7 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
     silencio.uSilForca.value = retratoInicio.pontos.visible ? ri.uMontagem.value * (1 - ri.uDesfazer.value) : 0;
 
     // Retrato do Sobre: a rede se recompõe nele e some quando a foto começa a se formar em pixels.
-    if (Math.abs(tSuave - iSobre) < 3) alinharRetratoSobre();
+    if (Math.abs(tSuave - iSobre - 0.5) < 2) alinharRetratoSobre();
     const rs = retratoSobre.uniforms;
     rs.uTempo.value = tempo;
     rs.uDesfazer.value = 1 - suave(iSobre - 0.6, iSobre + 0.2, tSuave);

@@ -61,7 +61,7 @@ export function Sobre() {
       aria-labelledby="titulo-sobre"
       className="relative jornada:lg:min-h-[160dvh]"
     >
-      <div data-bloco-fixo className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 lg:grid-cols-2 lg:gap-16 jornada:lg:sticky jornada:lg:top-0 jornada:lg:h-dvh jornada:lg:py-10">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 lg:grid-cols-2 lg:gap-16 jornada:lg:sticky jornada:lg:top-0 jornada:lg:h-dvh jornada:lg:py-10">
         <motion.div ref={moldura} data-alvo-retrato className="mx-auto w-full max-w-[400px]" style={pelaRolagem ? { opacity: surgir } : undefined}>
           <Inclinar className="rounded-card" graus={5}>
             <div className="vidro relative overflow-hidden rounded-card">

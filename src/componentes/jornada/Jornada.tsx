@@ -45,15 +45,10 @@ export function Jornada() {
         }),
         window.innerHeight / 2,
       );
-    // Foto do Sobre na posição de repouso: o bloco preso (sticky) fica no topo da tela,
-    // então basta a posição dela dentro do bloco. Sem bloco preso (telas menores), nada.
+    // Foto do Sobre onde está agora (o invólucro dela não tem transformação, só opacidade).
     const alvoRetrato = () => {
-      const foto = document.querySelector<HTMLElement>("[data-alvo-retrato]");
-      const bloco = foto?.closest<HTMLElement>("[data-bloco-fixo]");
-      if (!foto || !bloco || getComputedStyle(bloco).position !== "sticky") return null;
-      const f = foto.getBoundingClientRect();
-      const b = bloco.getBoundingClientRect();
-      return { x: f.left, y: f.top - b.top, largura: f.width, altura: f.height };
+      const r = document.querySelector<HTMLElement>("[data-alvo-retrato]")?.getBoundingClientRect();
+      return r && r.width > 0 ? { x: r.left, y: r.top, largura: r.width, altura: r.height } : null;
     };
     const ro = new ResizeObserver(coletar);
     ro.observe(document.body);

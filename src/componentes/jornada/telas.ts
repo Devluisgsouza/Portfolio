@@ -117,7 +117,8 @@ export function criarTelas(fontes: FonteTela[], cores: { fundo: Color; borda: Co
         const ultima = tela.fonte.estacoes.at(-1)! + 0.5;
         const distancia = t < primeira ? primeira - t : t > ultima ? t - ultima : 0;
         if (distancia < 2.2) carregar(tela);
-        tela.opacidade = 1 - suave(0.55, 1.05, distancia);
+        // Só aparece no fim do trecho anterior: a 1ª tela do Vitto não pode surgir ainda na abertura.
+        tela.opacidade = 1 - suave(0.3, 0.7, distancia);
         tela.mesh.visible = tela.opacidade > 0.01;
         if (!tela.mesh.visible) continue;
 
