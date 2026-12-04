@@ -1,28 +1,43 @@
-<h1 align='center'>
-    PORTFOLIO
-</h1>
+# Portfólio · Luis Guilherme de Souza
 
+Site pessoal de desenvolvedor especialista em IA. Next.js (exportação estática), Tailwind v4, Motion, Lenis e Three.js.
 
-## 📕 About
+## Rodar
 
-**PORTFOLIO** in website mode, which presents all my knowledge and experience in the field of programming, a summary of my professional and educational profile.
+```bash
+pnpm install
+pnpm dev          # desenvolvimento em http://localhost:3000
+pnpm build        # gera o site estático em out/
+pnpm start        # serve out/ localmente
+pnpm lint && pnpm typecheck && pnpm test
+```
 
-## 📌 Programming Languages ##
+Deploy na Netlify: comando `pnpm build`, pasta publicada `out` (ver `netlify.toml`).
 
-- JavaScript
-- CSS
-- HTML
+## Onde editar o conteúdo
 
-## 🖥️ Preview ##
+Todo texto e dado fica em `src/conteudo/`:
 
-<div align="center" style="margin-top: 50px; margin-bottom: 50px;">
-  <img src="images/portifoliohome.png" alt="site" width="1000" height="600">
-</div>
+| Arquivo | O quê |
+|---|---|
+| `perfil.ts` | nome, especialidade, frase do topo, dados do "Sobre", URL do site |
+| `projetos.ts` | case do Vitto (passos) e os outros projetos, na ordem exibida |
+| `habilidades.ts` | categorias e tecnologias, com onde cada uma foi usada |
+| `processo.ts` | etapas de "Como eu trabalho com IA" |
+| `contato.ts` | e-mail, WhatsApp, GitHub, LinkedIn |
 
-## 🌐 Link ##
+Os testes em `src/conteudo/conteudo.test.ts` conferem a ordem dos projetos, se as imagens existem e outras regras do conteúdo.
 
-- [PORTIFOLIO](https://devluisportfolio.netlify.app/)
+## Imagens
 
+- **Prints dos projetos**: `pnpm assets:projetos` abre cada site num Chrome sem login e grava WebP em `public/imagens/projetos/`.
+- **Retrato**: `scripts/tratar-foto.py` gera o recorte e o mapa de partículas em `public/imagens/retrato/` a partir da foto original (que não vai para o repositório). Precisa de Python com `pillow`, `numpy` e `rembg`:
 
+  ```bash
+  python scripts/tratar-foto.py images/EuPerfil.jpg public/imagens/retrato
+  ```
 
+## Detalhes
 
+- `Ctrl K` (ou `/`) abre o modo prompt: pergunte sobre projetos, tecnologias ou contato.
+- Tente `sudo` no modo prompt.

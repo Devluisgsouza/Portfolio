@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+/* ───────────── Sistema de design ─────────────
+   Paleta Lavender + neutros. Nenhuma outra cor entra no site.
+   Raios: pílula em botões e chips; 24px em cards e painéis; 16px no que vive dentro deles.
+   Sombras são brilho lavanda, nunca preto. Camadas (z-index) em --z-*. */
+@theme {
+  --color-fundo: #0b0718;
+  --color-superficie: #120c24;
+  --color-superficie-2: #1a1233;
+  --color-texto: #f5f2ff;
+  --color-texto-2: #c3bbdb;
+  --color-texto-3: #958bb2;
+  --color-linha: rgb(221 208 255 / 0.12);
+  --color-linha-forte: rgb(221 208 255 / 0.24);
+
+  --color-lav-900: #4b2e83;
+  --color-lav-700: #6c44d9;
+  --color-lav-500: #9671f6;
+  --color-lav-300: #bca6ff;
+  --color-lav-200: #ddd0ff;
+  --color-lav-50: #f5f2ff;
+
+  --font-titulo: var(--fonte-syne), system-ui, sans-serif;
+  --font-sans: var(--fonte-geist), system-ui, sans-serif;
+  --font-mono: var(--fonte-mono), ui-monospace, Consolas, monospace;
+
+  --radius-card: 24px;
+  --radius-interno: 16px;
+
+  --shadow-brilho: 0 0 0 1px rgb(150 113 246 / 0.35), 0 8px 40px -8px rgb(108 68 217 / 0.55);
+  --shadow-brilho-suave: 0 20px 60px -20px rgb(108 68 217 / 0.45);
+
+  --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-piscar: piscar 1.1s steps(1) infinite;
+  @keyframes piscar {
+    50% { opacity: 0; }
+  }
+}
+
+:root {
+  --z-ambiente: 0;
+  --z-conteudo: 1;
+  --z-cabecalho: 40;
+  --z-cursor: 70;
+  --z-preloader: 80;
+  --z-grao: 90;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background: var(--color-fundo);
+    color: var(--color-texto);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--color-lav-500);
+    color: var(--color-fundo);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lav-300);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  /* A âncora não fica escondida atrás do cabeçalho fixo. */
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+  /* Seções recebem foco por programa (para o leitor de tela), sem contorno. */
+  section[tabindex="-1"]:focus {
+    outline: none;
+  }
+  a,
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+  dialog::backdrop {
+    background: rgb(11 7 24 / 0.72);
+    backdrop-filter: blur(6px);
+  }
+}
+
+@layer components {
+  /* Vidro: fundo translúcido, borda clara e um fio de luz no topo. */
+  .vidro {
+    background: linear-gradient(180deg, rgb(221 208 255 / 0.07), rgb(221 208 255 / 0.025));
+    border: 1px solid var(--color-linha);
+    box-shadow: inset 0 1px 0 rgb(245 242 255 / 0.07);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .vidro {
+      background: var(--color-superficie-2);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
+  .texto-luz {
+    background: linear-gradient(100deg, var(--color-lav-300) 10%, var(--color-lav-50) 55%, var(--color-lav-300) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .titulo-secao {
+    font-family: var(--font-titulo);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    font-size: clamp(2rem, 4.5vw, 3.5rem);
+  }
+}
+
+/* ───────────── Lenis (rolagem suave) ───────────── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* ───────────── Grão: fixo e sem eventos, para não repintar na rolagem ───────────── */
+.grao {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grao);
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ───────────── Cursor personalizado (só com mouse) ───────────── */
+html.cursor-ativo,
+html.cursor-ativo a,
+html.cursor-ativo button,
+html.cursor-ativo [role="button"] {
+  cursor: none;
+}
+html.cursor-ativo input,
+html.cursor-ativo textarea {
+  cursor: text;
+}
+
+/* ───────────── Preloader: só CSS, some sozinho mesmo sem JavaScript ───────────── */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-preloader);
+  display: grid;
+  place-items: center;
+  background: var(--color-fundo);
+  animation: preloader-sair 0.45s var(--ease-saida) 1.15s forwards;
+}
+.preloader .linha {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 0;
+  animation: preloader-digitar 0.32s steps(28, end) forwards;
+}
+.preloader .linha:nth-child(2) { animation-delay: 0.3s; }
+.preloader .linha:nth-child(3) { animation-delay: 0.6s; }
+.preloader .linha:nth-child(4) { animation-delay: 0.85s; }
+@keyframes preloader-digitar {
+  to { width: 30ch; }
+}
+@keyframes preloader-sair {
+  to { opacity: 0; visibility: hidden; }
+}
+html.sem-preloader .preloader {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .preloader { display: none; }
+}
+
+/* Movimento reduzido: nada de transição longa. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
