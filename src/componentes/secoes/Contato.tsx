@@ -28,8 +28,13 @@ export function Contato() {
   };
 
   return (
-    <section id="contato" aria-labelledby="titulo-contato" className="relative mx-auto max-w-6xl px-5 py-24 lg:py-32">
-      <Revelar>
+    <section
+      id="contato"
+      data-trecho="contato"
+      aria-labelledby="titulo-contato"
+      className="relative mx-auto flex max-w-6xl flex-col justify-center px-5 py-24 lg:py-32 jornada:min-h-[100dvh]"
+    >
+      <Revelar className="veu">
         <h2 id="titulo-contato" className="font-titulo text-[clamp(2.6rem,7vw,5.5rem)] leading-[0.95] font-extrabold tracking-[-0.035em]">
           Tem uma ideia?
           <br />

@@ -1,6 +1,12 @@
+"use client";
+
+import { motion, useScroll, useTransform } from "motion/react";
+import { useRef } from "react";
 import { perfil } from "@/conteudo/perfil";
 import { Inclinar } from "../efeitos/Inclinar";
+import { useTelaGrande } from "../efeitos/preferencias";
 import { Revelar } from "../efeitos/Revelar";
+import { useJornadaAtiva } from "../jornada/useJornada";
 
 const fatos = [
   { rotulo: "Formação", valor: perfil.formacao },
@@ -9,11 +15,29 @@ const fatos = [
   { rotulo: "Entrego", valor: "SaaS, sites, landing pages e apps" },
 ];
 
+/**
+ * Sobre: a jornada começa e termina no Luis. Na tela larga, a rede se recompõe no retrato
+ * em partículas ao lado do texto e, antes de a câmera assentar, as partículas dão lugar à foto
+ * real (mesma conta de progresso da cena: 0.30 a 0.42 do trecho). No celular e sem 3D, a foto aparece direto.
+ */
 export function Sobre() {
+  const secao = useRef<HTMLElement>(null);
+  const ativa = useJornadaAtiva();
+  const grande = useTelaGrande();
+  const { scrollYProgress } = useScroll({ target: secao, offset: ["start center", "end center"] });
+  const surgir = useTransform(scrollYProgress, [0.3, 0.42], [0, 1]);
+  const controlarFoto = ativa && grande;
+
   return (
-    <section id="sobre" aria-labelledby="titulo-sobre" className="relative mx-auto max-w-6xl px-5 py-24 lg:py-32">
-      <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-        <Revelar className="mx-auto w-full max-w-[420px]">
+    <section
+      ref={secao}
+      id="sobre"
+      data-trecho="sobre"
+      aria-labelledby="titulo-sobre"
+      className="relative jornada:lg:min-h-[160dvh]"
+    >
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 lg:grid-cols-2 lg:gap-16 jornada:lg:sticky jornada:lg:top-0 jornada:lg:h-dvh jornada:lg:py-10">
+        <motion.div className="mx-auto w-full max-w-[400px]" style={controlarFoto ? { opacity: surgir } : undefined}>
           <Inclinar className="rounded-card" graus={5}>
             <div className="vidro relative overflow-hidden rounded-card">
               <div
@@ -33,9 +57,9 @@ export function Sobre() {
               />
             </div>
           </Inclinar>
-        </Revelar>
+        </motion.div>
 
-        <Revelar atraso={0.1}>
+        <Revelar atraso={0.1} className="veu">
           <h2 id="titulo-sobre" className="titulo-secao">
             Sobre mim
           </h2>

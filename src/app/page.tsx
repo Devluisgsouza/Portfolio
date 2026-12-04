@@ -1,7 +1,8 @@
 import { Cursor } from "@/componentes/efeitos/Cursor";
 import { RolagemSuave } from "@/componentes/efeitos/RolagemSuave";
+import { Jornada } from "@/componentes/jornada/Jornada";
+import { MapaJornada } from "@/componentes/jornada/MapaJornada";
 import { ModoPrompt } from "@/componentes/prompt/ModoPrompt";
-import { Ambiente } from "@/componentes/secoes/Ambiente";
 import { CaseVitto } from "@/componentes/secoes/CaseVitto";
 import { Contato } from "@/componentes/secoes/Contato";
 import { Habilidades } from "@/componentes/secoes/Habilidades";
@@ -15,10 +16,11 @@ import { Sobre } from "@/componentes/secoes/Sobre";
 export default function Pagina() {
   return (
     <>
-      <Ambiente />
+      <Jornada />
       <RolagemSuave />
       <Cursor />
       <Navegacao />
+      <MapaJornada />
       <main id="conteudo" className="relative" style={{ zIndex: "var(--z-conteudo)" }}>
         <Hero />
         <CaseVitto />

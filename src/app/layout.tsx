@@ -47,14 +47,15 @@ const pessoa = {
   knowsAbout: categorias.flatMap((c) => c.itens.map((i) => i.nome)),
 };
 
-// Pula o preloader se ele já apareceu nesta sessão. Roda antes da pintura.
-const scriptPreloader = `try{if(sessionStorage.getItem("preloader"))document.documentElement.classList.add("sem-preloader");else sessionStorage.setItem("preloader","1")}catch(e){}`;
+// Roda antes da pintura: pula o preloader se ele já apareceu nesta sessão e já marca
+// a página para a jornada 3D quando ela é esperada, para o layout não pular depois.
+const scriptInicial = `try{var h=document.documentElement;if(sessionStorage.getItem("preloader"))h.classList.add("sem-preloader");else sessionStorage.setItem("preloader","1");var c=navigator.connection;if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!(c&&c.saveData))h.classList.add("jornada")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR" className={`${syne.variable} ${geist.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: scriptPreloader }} />
+        <script dangerouslySetInnerHTML={{ __html: scriptInicial }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pessoa) }} />
       </head>
       <body>

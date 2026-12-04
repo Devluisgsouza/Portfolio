@@ -1,11 +1,11 @@
 "use client";
 
-import { List, Sparkle, X } from "@phosphor-icons/react";
+import { ArrowUpRight, List, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { abrirPrompt } from "../prompt/eventos";
+import { useEffect, useState } from "react";
 
 export const LINKS = [
+  { href: "#vitto", rotulo: "Vitto" },
   { href: "#projetos", rotulo: "Projetos" },
   { href: "#processo", rotulo: "Processo" },
   { href: "#habilidades", rotulo: "Habilidades" },
@@ -16,11 +16,6 @@ export const LINKS = [
 /** Cabeçalho em pílula de vidro, fixo no topo. No celular, menu em folha. */
 export function Navegacao() {
   const [aberto, setAberto] = useState(false);
-  const atalho = useSyncExternalStore(
-    () => () => {},
-    () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"),
-    () => "Ctrl K",
-  );
 
   useEffect(() => {
     if (!aberto) return;
@@ -53,16 +48,12 @@ export function Navegacao() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={abrirPrompt}
-            className="group inline-flex h-10 items-center gap-2 rounded-full border border-linha bg-lav-50/5 pr-2 pl-3.5 text-sm text-texto-2 transition-colors hover:border-linha-forte hover:text-texto"
+          <a
+            href="#contato"
+            className="hidden h-10 items-center gap-1.5 rounded-full bg-lav-50/10 px-4 text-sm font-medium text-texto transition-colors hover:bg-lav-50/15 sm:inline-flex"
           >
-            <Sparkle weight="fill" className="size-4 text-lav-300" aria-hidden />
-            <span className="hidden sm:inline">Pergunte ao site</span>
-            <span className="sm:hidden">Perguntar</span>
-            <kbd className="hidden rounded-full bg-lav-50/10 px-2 py-0.5 font-mono text-[11px] text-texto-2 lg:inline">{atalho}</kbd>
-          </button>
+            Falar comigo <ArrowUpRight weight="bold" className="size-3.5" aria-hidden />
+          </a>
           <button
             type="button"
             className="grid size-10 place-items-center rounded-full text-texto md:hidden"

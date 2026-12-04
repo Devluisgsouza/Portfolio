@@ -1,5 +1,4 @@
 import { perfil } from "@/conteudo/perfil";
-import { BotaoPrompt } from "../prompt/BotaoPrompt";
 
 export function Rodape() {
   return (
@@ -14,7 +13,6 @@ export function Rodape() {
             © {new Date().getFullYear()}. Construído com Next.js, Three.js e agentes de IA.
           </p>
         </div>
-        <BotaoPrompt />
       </div>
     </footer>
   );

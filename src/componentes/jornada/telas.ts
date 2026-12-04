@@ -1,0 +1,164 @@
+/**
+ * Telas 3D dos projetos: um plano por projeto com o print como textura.
+ * O Vitto tem uma tela só, que troca de print a cada passo do case.
+ * Texturas carregam quando a câmera está a até duas estações de distância.
+ */
+import {
+  Color,
+  Mesh,
+  PlaneGeometry,
+  Quaternion,
+  Raycaster,
+  SRGBColorSpace,
+  ShaderMaterial,
+  TextureLoader,
+  Vector2,
+  Vector3,
+  type Camera,
+  type Texture,
+} from "three";
+import { TELA, type Vetor } from "./estacoes";
+import { telaFragmento, telaVertice } from "./sombreadores";
+
+export type FonteTela = {
+  slug: string;
+  no: Vetor;
+  /** Índices das estações onde a tela aparece (vários no Vitto). */
+  estacoes: number[];
+  imagens: { url: string; aspecto: number }[];
+};
+
+type Tela = {
+  fonte: FonteTela;
+  mesh: Mesh<PlaneGeometry, ShaderMaterial>;
+  texturas: (Texture | null)[];
+  pedidas: boolean;
+  mostrando: number;
+  destino: number;
+  mistura: number;
+  opacidade: number;
+};
+
+const EIXO_Y = new Vector3(0, 1, 0);
+const EIXO_X = new Vector3(1, 0, 0);
+
+const suave = (a: number, b: number, x: number) => {
+  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+  return t * t * (3 - 2 * t);
+};
+
+export function criarTelas(fontes: FonteTela[], cores: { fundo: Color; borda: Color }) {
+  const carregador = new TextureLoader();
+  const geometria = new PlaneGeometry(TELA.largura, TELA.altura);
+  const raio = new Raycaster();
+  const alvoQ = new Quaternion();
+  const inclinacao = new Quaternion();
+  const auxiliar = new Mesh();
+
+  const telas: Tela[] = fontes.map((fonte) => {
+    const material = new ShaderMaterial({
+      vertexShader: telaVertice,
+      fragmentShader: telaFragmento,
+      transparent: true,
+      depthWrite: true,
+      uniforms: {
+        uTexA: { value: null },
+        uTexB: { value: null },
+        uAspA: { value: 1.6 },
+        uAspB: { value: 1.6 },
+        uTemA: { value: 0 },
+        uTemB: { value: 0 },
+        uMistura: { value: 0 },
+        uOpacidade: { value: 0 },
+        uAspTela: { value: TELA.largura / TELA.altura },
+        uFundo: { value: cores.fundo },
+        uBorda: { value: cores.borda },
+      },
+    });
+    const mesh = new Mesh(geometria, material);
+    mesh.position.set(...fonte.no);
+    mesh.visible = false;
+    mesh.userData.slug = fonte.slug;
+    return { fonte, mesh, texturas: fonte.imagens.map(() => null), pedidas: false, mostrando: 0, destino: 0, mistura: 0, opacidade: 0 };
+  });
+
+  const carregar = (tela: Tela) => {
+    if (tela.pedidas) return;
+    tela.pedidas = true;
+    tela.fonte.imagens.forEach((img, k) => {
+      carregador.load(img.url, (tex) => {
+        tex.colorSpace = SRGBColorSpace;
+        tex.anisotropy = 4;
+        tela.texturas[k] = tex;
+      });
+    });
+  };
+
+  const usar = (tela: Tela, canal: "A" | "B", k: number) => {
+    const u = tela.mesh.material.uniforms;
+    const tex = tela.texturas[k] ?? null;
+    u[`uTex${canal}`]!.value = tex;
+    u[`uTem${canal}`]!.value = tex ? 1 : 0;
+    u[`uAsp${canal}`]!.value = tela.fonte.imagens[k]!.aspecto;
+  };
+
+  return {
+    meshes: telas.map((t) => t.mesh),
+
+    /** A cada quadro: visibilidade, troca de print, orientação para a câmera e inclinação pelo mouse. */
+    atualizar(t: number, camera: Camera, mouse: Vector2, dt: number) {
+      for (const tela of telas) {
+        const primeira = tela.fonte.estacoes[0]! + 0.5;
+        const ultima = tela.fonte.estacoes.at(-1)! + 0.5;
+        const distancia = t < primeira ? primeira - t : t > ultima ? t - ultima : 0;
+        if (distancia < 2.2) carregar(tela);
+        tela.opacidade = 1 - suave(0.55, 1.05, distancia);
+        tela.mesh.visible = tela.opacidade > 0.01;
+        if (!tela.mesh.visible) continue;
+
+        // Passo atual (Vitto) e troca suave entre prints.
+        const n = tela.fonte.imagens.length;
+        const desejado = Math.min(Math.max(Math.round(t - primeira), 0), n - 1);
+        if (desejado !== tela.destino && tela.mistura === 0) tela.destino = desejado;
+        if (tela.destino !== tela.mostrando) {
+          tela.mistura = Math.min(tela.mistura + dt / 0.5, 1);
+          if (tela.mistura >= 1) {
+            tela.mostrando = tela.destino;
+            tela.mistura = 0;
+          }
+        }
+        usar(tela, "A", tela.mostrando);
+        usar(tela, "B", tela.destino);
+        const u = tela.mesh.material.uniforms;
+        u.uMistura!.value = tela.mistura;
+        u.uOpacidade!.value = tela.opacidade;
+
+        // Vira para a câmera, com a inclinação do mouse por cima.
+        auxiliar.position.copy(tela.mesh.position);
+        auxiliar.lookAt(camera.position);
+        alvoQ.copy(auxiliar.quaternion);
+        inclinacao.setFromAxisAngle(EIXO_Y, mouse.x * 0.16);
+        alvoQ.multiply(inclinacao);
+        inclinacao.setFromAxisAngle(EIXO_X, -mouse.y * 0.1);
+        alvoQ.multiply(inclinacao);
+        tela.mesh.quaternion.slerp(alvoQ, 1 - Math.pow(0.004, dt));
+      }
+    },
+
+    /** Qual tela está sob o ponteiro (coordenadas normalizadas -1..1), se alguma. */
+    tocada(ndc: Vector2, camera: Camera): string | null {
+      raio.setFromCamera(ndc, camera);
+      const visiveis = telas.filter((t) => t.opacidade > 0.6).map((t) => t.mesh);
+      const acerto = raio.intersectObjects(visiveis, false)[0];
+      return (acerto?.object.userData.slug as string | undefined) ?? null;
+    },
+
+    destruir() {
+      geometria.dispose();
+      for (const t of telas) {
+        t.mesh.material.dispose();
+        t.texturas.forEach((x) => x?.dispose());
+      }
+    },
+  };
+}

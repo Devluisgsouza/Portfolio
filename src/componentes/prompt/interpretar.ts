@@ -1,20 +1,20 @@
 /**
- * Interpretador do modo prompt: transforma o que o visitante digitou numa
- * resposta curta e numa ação (rolar até uma seção, abrir um projeto...).
+ * Interpretador do modo prompt (detalhe escondido: Ctrl K ou "/"): transforma o que o
+ * visitante digitou numa resposta curta e numa ação. Pedir uma seção ou um projeto
+ * ("leve-me até o Vitto") faz a câmera da jornada voar até lá.
  * Roda inteiro no navegador, por palavras-chave. Sem API, sem custo por visita.
  */
 import { projetos, vitto } from "@/conteudo/projetos";
 
 export type Acao =
   | { tipo: "rolar"; alvo: string }
-  | { tipo: "abrir-projeto"; slug: string }
   | { tipo: "copiar-email" }
   | { tipo: "sudo" }
   | { tipo: "nenhuma" };
 
 export type Resposta = { texto: string; acao: Acao };
 
-export const SUGESTOES = ["me mostra o Vitto", "quais tecnologias você usa?", "como você usa IA?", "quero falar com você"];
+export const SUGESTOES = ["leve-me até o Vitto", "quais tecnologias você usa?", "como você usa IA?", "quero falar com você"];
 
 /** Minúsculas, sem acento e sem pontuação. */
 export function normalizar(texto: string): string {
@@ -40,7 +40,7 @@ const intencoes: Intencao[] = [
   {
     palavras: ["vitto", "saas", "clinica", "prontuario", "carro chefe", "carro-chefe", "principal"],
     resposta: () =>
-      secao("vitto", `${vitto.nome}: ${vitto.resumo} É o projeto principal. Rolando até o case completo.`),
+      secao("vitto", `${vitto.nome}: ${vitto.resumo} É o projeto principal. Voando até ele.`),
   },
   {
     palavras: ["contato", "falar", "conversar", "email", "e-mail", "whatsapp", "contratar", "orcamento", "linkedin", "github", "chamar"],
@@ -74,13 +74,20 @@ function contem(frase: string, palavra: string): boolean {
   return frase.split(" ").includes(p);
 }
 
-export function interpretar(entrada: string): Resposta {
+export type Opcoes = {
+  /** A jornada 3D está ativa (muda a resposta do comando escondido). */
+  tem3d?: boolean;
+};
+
+export function interpretar(entrada: string, { tem3d = true }: Opcoes = {}): Resposta {
   const frase = normalizar(entrada);
 
   if (!frase) return { texto: "Pode perguntar. Ou digite ajuda.", acao: { tipo: "nenhuma" } };
 
   if (frase === "sudo" || frase.startsWith("sudo ")) {
-    return { texto: "Permissão concedida. Olha o retrato lá em cima.", acao: { tipo: "sudo" } };
+    return tem3d
+      ? { texto: "Permissão concedida. Olha a rede.", acao: { tipo: "sudo" } }
+      : { texto: "Permissão concedida. Com o 3D desligado, fica só o aviso: você tem acesso root ao meu portfólio.", acao: { tipo: "nenhuma" } };
   }
 
   if (["ajuda", "help", "comandos", "?"].includes(frase)) {
@@ -90,13 +97,13 @@ export function interpretar(entrada: string): Resposta {
     };
   }
 
-  // O nome de um projeto abre o painel dele.
+  // O nome de um projeto leva até a estação dele.
   const projeto = projetos.find((p) => {
     const nome = normalizar(p.nome);
     return frase.includes(nome) || frase.includes(normalizar(p.slug).replace(/-/g, " ")) || frase.split(" ").includes(nome.split(" ")[0]!);
   });
   if (projeto && !frase.includes("vitto")) {
-    return { texto: `${projeto.nome}: ${projeto.resumo} Abrindo os detalhes.`, acao: { tipo: "abrir-projeto", slug: projeto.slug } };
+    return secao(`projeto-${projeto.slug}`, `${projeto.nome}: ${projeto.resumo} Voando até lá.`);
   }
 
   for (const intencao of intencoes) {

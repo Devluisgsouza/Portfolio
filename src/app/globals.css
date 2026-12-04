@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* Jornada 3D: `jornada:` vale quando o 3D é esperado (layout da viagem desde a 1ª pintura);
+   `jornada-ativa:` quando a cena já desenha; `estreita:` em tela mais alta que larga,
+   onde a cena ocupa a metade de cima e o texto a de baixo. */
+@custom-variant jornada (&:where(.jornada, .jornada *));
+@custom-variant jornada-ativa (&:where(.jornada-ativa, .jornada-ativa *));
+@custom-variant estreita (@media (max-aspect-ratio: 1/1));
+@custom-variant larga (@media (min-aspect-ratio: 1001/1000));
+
 /* ───────────── Sistema de design ─────────────
    Paleta Lavender + neutros. Nenhuma outra cor entra no site.
    Raios: pílula em botões e chips; 24px em cards e painéis; 16px no que vive dentro deles.
@@ -74,12 +82,23 @@
     scroll-margin-top: 5rem;
   }
   /* Seções recebem foco por programa (para o leitor de tela), sem contorno. */
-  section[tabindex="-1"]:focus {
+  section[tabindex="-1"]:focus,
+  [data-trecho][tabindex="-1"]:focus {
     outline: none;
   }
   a,
   [role="button"],
   summary {
+    cursor: pointer;
+  }
+  /* Sem 3D: um fundo com luzes suaves, estático. */
+  html:not(.jornada) body {
+    background:
+      radial-gradient(60vw 50vh at 85% 10%, rgb(108 68 217 / 0.18), transparent 70%),
+      radial-gradient(50vw 50vh at 5% 60%, rgb(75 46 131 / 0.22), transparent 70%);
+    background-attachment: fixed;
+  }
+  html.sobre-tela body {
     cursor: pointer;
   }
   dialog::backdrop {
@@ -97,6 +116,15 @@
     backdrop-filter: blur(14px) saturate(140%);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
   }
+  /* Tela estreita com a jornada: o 3D passa por trás dos cards (linhas, telas, retrato).
+     O vidro fica quase opaco para o texto não disputar com a cena. */
+  @media (max-aspect-ratio: 1/1) {
+    html.jornada .vidro {
+      background:
+        linear-gradient(180deg, rgb(221 208 255 / 0.07), rgb(221 208 255 / 0.025)),
+        rgb(11 7 24 / 0.86);
+    }
+  }
   @media (prefers-reduced-transparency: reduce) {
     .vidro {
       background: var(--color-superficie-2);
@@ -110,6 +138,27 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+  }
+
+  /* Véu: escurece o fundo atrás de um texto que fica por cima da rede. */
+  .veu {
+    position: relative;
+    isolation: isolate;
+  }
+  .veu::before {
+    content: "";
+    position: absolute;
+    inset: -12% -10%;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgb(11 7 24 / 0.78), rgb(11 7 24 / 0.45) 60%, transparent);
+    pointer-events: none;
+  }
+  /* Abaixo de lg o texto encosta no px-5 da página: o véu vai só até a borda da tela,
+     senão o ::before alarga o documento (medido: 405px numa tela de 390). */
+  @media (max-width: 1023px) {
+    .veu::before {
+      inset: -12% -1.25rem;
+    }
   }
 
   .titulo-secao {

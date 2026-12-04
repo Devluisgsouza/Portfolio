@@ -18,6 +18,9 @@ describe("interpretar", () => {
     ["ver os projetos", "projetos"],
     ["quem é você", "sobre"],
     ["voltar ao início", "inicio"],
+    ["leve-me até o Vitto", "vitto"],
+    ["me leva para o processo", "processo"],
+    ["vai para as habilidades", "habilidades"],
   ])("'%s' rola até #%s", (entrada, alvo) => {
     expect(interpretar(entrada).acao).toEqual({ tipo: "rolar", alvo });
   });
@@ -28,8 +31,9 @@ describe("interpretar", () => {
     ["me fala da Camila Lichand", "camila-lichand"],
     ["coloproctologia", "coloproctologia"],
     ["weather", "weather-city"],
-  ])("'%s' abre o projeto %s", (entrada, slug) => {
-    expect(interpretar(entrada).acao).toEqual({ tipo: "abrir-projeto", slug });
+    ["leve-me até o Costs", "costs"],
+  ])("'%s' voa até a estação do projeto %s", (entrada, slug) => {
+    expect(interpretar(entrada).acao).toEqual({ tipo: "rolar", alvo: `projeto-${slug}` });
   });
 
   it("'copiar email' copia o e-mail", () => {
@@ -39,6 +43,12 @@ describe("interpretar", () => {
   it("sudo dispara o easter egg", () => {
     expect(interpretar("sudo").acao).toEqual({ tipo: "sudo" });
     expect(interpretar("sudo rm -rf").acao).toEqual({ tipo: "sudo" });
+  });
+
+  it("sudo sem 3D responde só em texto", () => {
+    const r = interpretar("sudo", { tem3d: false });
+    expect(r.acao).toEqual({ tipo: "nenhuma" });
+    expect(r.texto).toMatch(/root/);
   });
 
   it("ajuda lista os comandos sem ação", () => {

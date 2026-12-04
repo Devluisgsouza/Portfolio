@@ -1,0 +1,120 @@
+import { PerspectiveCamera, Vector3 } from "three";
+import { describe, expect, it } from "vitest";
+import { projetos } from "@/conteudo/projetos";
+import { ESTACOES, ancoraDe, indiceDe } from "./estacoes";
+import { FOV, assentar, enquadrar, poseNoProgresso, poses, progressoGlobal, progressoLocal } from "./trilho";
+
+/** Onde o nó da estação aparece na tela (NDC: -1..1). */
+function ndc(aspecto: number, i: number) {
+  const e = ESTACOES[i]!;
+  const p = enquadrar(e, aspecto);
+  const cam = new PerspectiveCamera(FOV, aspecto, 0.1, 5000);
+  cam.position.copy(p.posicao);
+  cam.lookAt(p.alvo);
+  cam.updateMatrixWorld();
+  return new Vector3(...e.no).project(cam);
+}
+
+describe("estações", () => {
+  it("têm ids únicos e seguem a ordem da página", () => {
+    const ids = ESTACOES.map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids[0]).toBe("inicio");
+    expect(ids.at(-1)).toBe("contato");
+    expect(ids.filter((id) => id.startsWith("vitto-"))).toHaveLength(6);
+    expect(ids.filter((id) => id.startsWith("projeto-"))).toEqual(projetos.map((p) => `projeto-${p.slug}`));
+  });
+
+  it("acham o índice pelo id e a âncora da seção", () => {
+    expect(indiceDe("inicio")).toBe(0);
+    expect(indiceDe("nao-existe")).toBe(-1);
+    expect(ancoraDe(ESTACOES[1]!)).toBe("vitto");
+    expect(ancoraDe(ESTACOES[indiceDe("travessia")]!)).toBe("projetos");
+  });
+});
+
+describe("assentar", () => {
+  it("fica parado nas pontas e anda no meio", () => {
+    expect(assentar(0)).toBe(0);
+    expect(assentar(0.2)).toBe(0);
+    expect(assentar(0.8)).toBe(1);
+    expect(assentar(1)).toBe(1);
+    expect(assentar(0.5)).toBeCloseTo(0.5);
+  });
+});
+
+describe("enquadrar", () => {
+  it("põe o objeto do lado combinado na tela larga", () => {
+    const lado = (id: string) => ndc(16 / 9, indiceDe(id));
+    expect(lado("inicio").x).toBeGreaterThan(0.3);
+    expect(lado(`projeto-${projetos[0]!.slug}`).x).toBeGreaterThan(0.3);
+    expect(lado(`projeto-${projetos[1]!.slug}`).x).toBeLessThan(-0.3);
+    expect(Math.abs(lado("travessia").x)).toBeLessThan(0.05);
+    expect(lado("processo").y).toBeGreaterThan(0.3);
+  });
+
+  it("na tela estreita põe o objeto na metade de cima", () => {
+    for (const id of ["inicio", `projeto-${projetos[1]!.slug}`, "sobre"]) {
+      const p = ndc(390 / 844, indiceDe(id));
+      expect(Math.abs(p.x)).toBeLessThan(0.05);
+      expect(p.y).toBeGreaterThan(0.3);
+    }
+  });
+});
+
+describe("pose no progresso", () => {
+  const lista = poses(ESTACOES, 16 / 9);
+
+  it("alcança cada estação no meio do trecho", () => {
+    lista.forEach((p, i) => {
+      const r = poseNoProgresso(lista, i + 0.5);
+      expect(r.posicao.distanceTo(p.posicao)).toBeLessThan(1e-6);
+    });
+  });
+
+  it("é contínua: sem saltos ao longo do caminho", () => {
+    let anterior = poseNoProgresso(lista, 0).posicao.clone();
+    let maior = 0;
+    for (let t = 0; t <= ESTACOES.length; t += 0.001) {
+      const p = poseNoProgresso(lista, t).posicao;
+      maior = Math.max(maior, p.distanceTo(anterior));
+      anterior = p.clone();
+    }
+    expect(maior).toBeLessThan(15);
+  });
+
+  it("desacelera nas paradas", () => {
+    const i = indiceDe("projeto-camila-lichand");
+    const vel = (t: number) => poseNoProgresso(lista, t + 0.01).posicao.distanceTo(poseNoProgresso(lista, t).posicao);
+    expect(vel(i + 0.5)).toBeLessThan(1e-6);
+    expect(vel(i + 1)).toBeGreaterThan(vel(i + 0.6) + 0.1);
+  });
+});
+
+describe("progresso", () => {
+  it("local vai de 0 a 1 quando o elemento cruza o centro", () => {
+    expect(progressoLocal(500, 1000, 400)).toBe(0);
+    expect(progressoLocal(-100, 1000, 400)).toBeCloseTo(0.5);
+    expect(progressoLocal(-900, 1000, 400)).toBe(1);
+  });
+
+  it("global usa o último trecho que já passou do centro", () => {
+    const trechos = [
+      { indice: 0, topo: -800, altura: 900 },
+      { indice: 1, topo: 100, altura: 900 },
+      { indice: 2, topo: 1000, altura: 900 },
+    ];
+    expect(progressoGlobal(trechos, 450)).toBeCloseTo(1 + 350 / 900);
+    expect(progressoGlobal([], 450)).toBe(0);
+  });
+});
+
+describe("etapas do processo", () => {
+  it("acendem de 0 a 5 ao longo do trecho", async () => {
+    const { etapaDoProgresso } = await import("./trilho");
+    expect(etapaDoProgresso(0)).toBe(0);
+    expect(etapaDoProgresso(0.5)).toBeCloseTo(2.5);
+    expect(etapaDoProgresso(1)).toBe(5);
+    expect(etapaDoProgresso(-3)).toBe(0);
+  });
+});

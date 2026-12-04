@@ -4,12 +4,12 @@ import { ArrowUp, Sparkle } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { email } from "@/conteudo/contato";
 import { pausarRolagem, rolarPara } from "../efeitos/rolagem";
-import { abrirProjeto, EVENTO_ABRIR_PROMPT, EVENTO_SUDO } from "./eventos";
+import { EVENTO_ABRIR_PROMPT, EVENTO_SUDO } from "./eventos";
 import { interpretar, SUGESTOES, type Acao } from "./interpretar";
 
 type Mensagem = { id: number; autor: "voce" | "site"; texto: string };
 
-const BOAS_VINDAS = "Oi! Pergunte sobre os projetos, o processo, as tecnologias ou como falar comigo. Eu levo você até lá.";
+const BOAS_VINDAS = "Você achou o atalho. Peça uma parada da jornada (um projeto, o processo, as habilidades) e eu levo você até lá.";
 
 /** Digitação da resposta, caractere por caractere (instantânea com "reduzir movimento"). */
 function useDigitacao() {
@@ -37,8 +37,8 @@ function useDigitacao() {
 }
 
 /**
- * Modo prompt: Ctrl+K, ⌘K ou "/" abre uma caixa no estilo de um chat de IA.
- * O pedido é interpretado no navegador e o site responde e navega sozinho.
+ * Modo prompt (detalhe escondido): Ctrl+K, ⌘K ou "/" abre uma caixa no estilo de um chat de IA.
+ * O pedido é interpretado no navegador e a câmera da jornada voa até a parada pedida.
  */
 export function ModoPrompt() {
   const dialogo = useRef<HTMLDialogElement>(null);
@@ -87,11 +87,7 @@ export function ModoPrompt() {
     // Espera o painel fechar antes de rolar.
     window.setTimeout(() => {
       if (acao.tipo === "rolar") rolarPara(acao.alvo);
-      if (acao.tipo === "abrir-projeto") abrirProjeto(acao.slug);
-      if (acao.tipo === "sudo") {
-        rolarPara("inicio");
-        window.dispatchEvent(new Event(EVENTO_SUDO));
-      }
+      if (acao.tipo === "sudo") window.dispatchEvent(new Event(EVENTO_SUDO));
     }, 120);
   };
 
@@ -100,7 +96,7 @@ export function ModoPrompt() {
     if (!limpo || ocupado) return;
     setOcupado(true);
     setEntrada("");
-    const resposta = interpretar(limpo);
+    const resposta = interpretar(limpo, { tem3d: document.documentElement.classList.contains("jornada-ativa") });
     setHistorico((h) => [...h.slice(-6), { id: proximoId.current++, autor: "voce", texto: limpo }]);
     await digitar(resposta.texto);
     setHistorico((h) => [...h, { id: proximoId.current++, autor: "site", texto: resposta.texto }]);
