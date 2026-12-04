@@ -12,6 +12,7 @@ import {
   PerspectiveCamera,
   Plane,
   Points,
+  Quaternion,
   Ray,
   Scene,
   ShaderMaterial,
@@ -26,7 +27,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { categorias } from "@/conteudo/habilidades";
 import { passosVitto, projetos } from "@/conteudo/projetos";
 import type { Imagem } from "@/conteudo/tipos";
-import { ESTACOES, indiceDe, type Vetor } from "./estacoes";
+import { ESTACOES, RETRATO, indiceDe, type Vetor } from "./estacoes";
 import { LIMITE_QUADRO_MS, mediana } from "./nivel";
 import { centrosAglomerados, gerarRede, sorteador, type Nivel } from "./rede";
 import { criarRetrato, lerMapa } from "./retrato";
@@ -51,6 +52,12 @@ export type OpcoesCena = {
   medir: () => number;
   aoPrimeiroQuadro: () => void;
   aoFalhar: (motivo: MotivoFalha) => void;
+  /**
+   * Onde a foto do Sobre fica na tela quando a câmera assenta (px da janela), se o layout
+   * a prende no lugar. O retrato em partículas é colocado exatamente ali, para a foto
+   * nascer em cima dele.
+   */
+  alvoRetrato?: () => { x: number; y: number; largura: number; altura: number } | null;
 };
 
 export type Cena = {
@@ -102,7 +109,14 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
   const sorteNo = new Float32Array(nNeuronios).map(() => sortear());
   const indices = new Float32Array(nNeuronios).map((_, i) => i);
 
+  // Silêncio atrás do retrato da abertura (mesmos uniforms em neurônios, sinapses e marcos).
+  const silencio = {
+    uSilCentro: { value: new Vector3() },
+    uSilRaio: { value: 0.2 },
+    uSilForca: { value: 0 },
+  };
   const comuns = {
+    ...silencio,
     uTempo: { value: 0 },
     uSudo: { value: 0 },
     uTotal: { value: nNeuronios },
@@ -220,6 +234,7 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
   geoMarcos.setAttribute("aChave", new BufferAttribute(Float32Array.from(marcos.map((x) => x.chave)), 1));
   geoMarcos.setAttribute("aEtapa", new BufferAttribute(Float32Array.from(marcos.map((x) => x.etapa)), 1));
   const uMarcos = {
+    ...silencio,
     uProgresso: comuns.uProgresso,
     uTempo: comuns.uTempo,
     uEtapa: { value: 0 },
@@ -392,6 +407,40 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
     r.uniforms.uForca.value += (forca - r.uniforms.uForca.value) * (1 - Math.pow(0.002, dt));
   };
 
+  // ── Retrato do Sobre sobre a foto ──
+  // Com a câmera parada na pose de repouso do Sobre, acha o ponto e o tamanho no mundo que
+  // caem exatamente no retângulo da foto. Só refaz quando o retângulo ou a tela mudam.
+  const camRepouso = new PerspectiveCamera(FOV, 1, 0.5, 6000);
+  const frente = new Vector3();
+  const direcao = new Vector3();
+  const lugarRetrato = new Vector3();
+  const giroRetrato = new Quaternion();
+  let chaveAlvo = "";
+  const alinharRetratoSobre = () => {
+    const r = op.alvoRetrato?.();
+    if (!r || r.largura < 10) return;
+    const vw = canvas.clientWidth || window.innerWidth;
+    const vh = canvas.clientHeight || window.innerHeight;
+    const chave = [r.x, r.y, r.largura, r.altura, vw, vh].map(Math.round).join(",");
+    if (chave === chaveAlvo) return;
+    chaveAlvo = chave;
+    const repouso = lista[iSobre]!;
+    camRepouso.aspect = vw / vh;
+    camRepouso.updateProjectionMatrix();
+    camRepouso.position.copy(repouso.posicao);
+    camRepouso.lookAt(repouso.alvo);
+    camRepouso.updateMatrixWorld();
+    camRepouso.getWorldDirection(frente);
+    const profundidade = new Vector3(...sobre.no).sub(camRepouso.position).dot(frente);
+    const cx = ((r.x + r.largura / 2) / vw) * 2 - 1;
+    const cy = -(((r.y + r.altura / 2) / vh) * 2 - 1);
+    direcao.set(cx, cy, 0.5).unproject(camRepouso).sub(camRepouso.position).normalize();
+    lugarRetrato.copy(camRepouso.position).addScaledVector(direcao, profundidade / direcao.dot(frente));
+    const alturaMundo = (r.altura / vh) * 2 * profundidade * Math.tan(((FOV / 2) * Math.PI) / 180);
+    giroRetrato.copy(camRepouso.quaternion);
+    retratoSobre.posicionar(lugarRetrato, giroRetrato, alturaMundo / RETRATO);
+  };
+
   // ── Laço ──
   let quadro = 0;
   let rodando = false;
@@ -459,13 +508,19 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
     ri.uDesfazer.value = suave(0.62, 1.45, tSuave);
     retratoInicio.pontos.visible = tSuave < iVitto + 2;
     mouseNoRetrato(retratoInicio, dt);
+    // Enquanto o retrato está montado, apaga o que fica atrás dele na tela.
+    silencio.uSilCentro.value.copy(retratoInicio.plano.ponto);
+    const distRetrato = camera.position.distanceTo(retratoInicio.plano.ponto);
+    silencio.uSilRaio.value = Math.atan((RETRATO * 0.5) / Math.max(distRetrato, 1));
+    silencio.uSilForca.value = retratoInicio.pontos.visible ? ri.uMontagem.value * (1 - ri.uDesfazer.value) : 0;
 
-    // Retrato do Sobre: a rede se recompõe nele e depois dá lugar à foto real.
+    // Retrato do Sobre: a rede se recompõe nele e some quando a foto começa a se formar em pixels.
+    if (Math.abs(tSuave - iSobre) < 3) alinharRetratoSobre();
     const rs = retratoSobre.uniforms;
     rs.uTempo.value = tempo;
     rs.uDesfazer.value = 1 - suave(iSobre - 0.6, iSobre + 0.2, tSuave);
     // Em qualquer tela as partículas dão lugar à foto: no celular, o retrato atrás do texto atrapalharia a leitura.
-    rs.uOpacidade.value = 1 - suave(iSobre + 0.3, iSobre + 0.42, tSuave);
+    rs.uOpacidade.value = 1 - suave(iSobre + 0.28, iSobre + 0.36, tSuave);
     retratoSobre.pontos.visible = Math.abs(tSuave - iSobre - 0.5) < 2;
     mouseNoRetrato(retratoSobre, dt);
 

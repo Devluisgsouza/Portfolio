@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useEffect, useRef } from "react";
 import { perfil } from "@/conteudo/perfil";
+import { FotoPixelada } from "../efeitos/FotoPixelada";
 import { Inclinar } from "../efeitos/Inclinar";
 import { useTelaGrande } from "../efeitos/preferencias";
 import { Revelar } from "../efeitos/Revelar";
@@ -17,16 +18,40 @@ const fatos = [
 
 /**
  * Sobre: a jornada começa e termina no Luis. Na tela larga, a rede se recompõe no retrato
- * em partículas ao lado do texto e, antes de a câmera assentar, as partículas dão lugar à foto
- * real (mesma conta de progresso da cena: 0.30 a 0.42 do trecho). No celular e sem 3D, a foto aparece direto.
+ * em partículas ao lado do texto; as partículas somem e a foto real se constrói a partir
+ * de um mosaico pixelado (mesma conta de progresso da cena: começa em 0.28 do trecho e
+ * fica nítida em 0.47, antes de a câmera assentar). No celular e sem 3D, a mesma
+ * transformação roda uma vez, pelo tempo, quando a foto entra na tela.
  */
 export function Sobre() {
   const secao = useRef<HTMLElement>(null);
+  const moldura = useRef<HTMLDivElement>(null);
   const ativa = useJornadaAtiva();
   const grande = useTelaGrande();
+  const reduzido = useReducedMotion();
+  const pelaRolagem = ativa && grande;
   const { scrollYProgress } = useScroll({ target: secao, offset: ["start center", "end center"] });
-  const surgir = useTransform(scrollYProgress, [0.3, 0.42], [0, 1]);
-  const controlarFoto = ativa && grande;
+  const surgir = useTransform(scrollYProgress, [0.28, 0.33], [0, 1]);
+  const nitidez = useMotionValue(0);
+  const visivel = useInView(moldura, { once: true, amount: 0.4 });
+
+  useMotionValueEvent(scrollYProgress, "change", (p) => {
+    if (pelaRolagem) nitidez.set(Math.min(Math.max((p - 0.29) / (0.47 - 0.29), 0), 1));
+  });
+  useEffect(() => {
+    if (pelaRolagem) {
+      const p = scrollYProgress.get();
+      nitidez.set(Math.min(Math.max((p - 0.29) / (0.47 - 0.29), 0), 1));
+      return;
+    }
+    if (reduzido) {
+      nitidez.set(1);
+      return;
+    }
+    if (!visivel) return;
+    const a = animate(nitidez, 1, { duration: 1.6, ease: [0.65, 0, 0.35, 1] });
+    return () => a.stop();
+  }, [pelaRolagem, reduzido, visivel, nitidez, scrollYProgress]);
 
   return (
     <section
@@ -36,8 +61,8 @@ export function Sobre() {
       aria-labelledby="titulo-sobre"
       className="relative jornada:lg:min-h-[160dvh]"
     >
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 lg:grid-cols-2 lg:gap-16 jornada:lg:sticky jornada:lg:top-0 jornada:lg:h-dvh jornada:lg:py-10">
-        <motion.div className="mx-auto w-full max-w-[400px]" style={controlarFoto ? { opacity: surgir } : undefined}>
+      <div data-bloco-fixo className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 lg:grid-cols-2 lg:gap-16 jornada:lg:sticky jornada:lg:top-0 jornada:lg:h-dvh jornada:lg:py-10">
+        <motion.div ref={moldura} data-alvo-retrato className="mx-auto w-full max-w-[400px]" style={pelaRolagem ? { opacity: surgir } : undefined}>
           <Inclinar className="rounded-card" graus={5}>
             <div className="vidro relative overflow-hidden rounded-card">
               <div
@@ -45,15 +70,12 @@ export function Sobre() {
                 className="absolute inset-0"
                 style={{ background: "radial-gradient(circle at 50% 35%, rgb(108 68 217 / 0.55), transparent 70%)" }}
               />
-              {/* eslint-disable-next-line @next/next/no-img-element -- export estático; WebP já otimizado */}
-              <img
+              <FotoPixelada
                 src="/imagens/retrato/recorte.webp"
                 alt="Foto de Luis Guilherme de Souza, de camisa polo branca, com a mão no queixo, olhando para o lado"
-                width={900}
-                height={900}
-                loading="lazy"
-                decoding="async"
-                className="relative w-full"
+                largura={900}
+                altura={900}
+                nitidez={nitidez}
               />
             </div>
           </Inclinar>

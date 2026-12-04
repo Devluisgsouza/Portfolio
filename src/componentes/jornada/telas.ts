@@ -1,6 +1,7 @@
 /**
  * Telas 3D dos projetos: um plano por projeto com o print como textura.
- * O Vitto tem uma tela só, que troca de print a cada passo do case.
+ * O Vitto tem uma tela só, que troca de print a cada passo do case; num print de celular
+ * a moldura encolhe para o formato do celular.
  * Texturas carregam quando a câmera está a até duas estações de distância.
  */
 import {
@@ -39,6 +40,10 @@ type Tela = {
   opacidade: number;
 };
 
+const ASP_TELA = TELA.largura / TELA.altura;
+/** Formato da moldura para um print: print de celular ganha moldura de celular. */
+const aspMoldura = (asp: number) => (asp < 1 ? asp : ASP_TELA);
+
 const EIXO_Y = new Vector3(0, 1, 0);
 const EIXO_X = new Vector3(1, 0, 0);
 
@@ -70,7 +75,7 @@ export function criarTelas(fontes: FonteTela[], cores: { fundo: Color; borda: Co
         uTemB: { value: 0 },
         uMistura: { value: 0 },
         uOpacidade: { value: 0 },
-        uAspTela: { value: TELA.largura / TELA.altura },
+        uAspTela: { value: ASP_TELA },
         uFundo: { value: cores.fundo },
         uBorda: { value: cores.borda },
       },
@@ -131,6 +136,12 @@ export function criarTelas(fontes: FonteTela[], cores: { fundo: Color; borda: Co
         usar(tela, "B", tela.destino);
         const u = tela.mesh.material.uniforms;
         u.uMistura!.value = tela.mistura;
+        // A moldura muda de formato junto com a troca de print (largo ↔ celular), mantendo a altura.
+        const e = tela.mistura * tela.mistura * (3 - 2 * tela.mistura);
+        const asp =
+          aspMoldura(tela.fonte.imagens[tela.mostrando]!.aspecto) * (1 - e) + aspMoldura(tela.fonte.imagens[tela.destino]!.aspecto) * e;
+        u.uAspTela!.value = asp;
+        tela.mesh.scale.x = asp / ASP_TELA;
         u.uOpacidade!.value = tela.opacidade;
 
         // Vira para a câmera, com a inclinação do mouse por cima.

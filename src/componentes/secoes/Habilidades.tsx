@@ -9,7 +9,7 @@ import { focarHabilidade } from "../prompt/eventos";
 /**
  * Habilidades: na jornada, cada área é um aglomerado de neurônios ao lado do painel;
  * escolher uma área leva a câmera até ela e acende o aglomerado.
- * Abas acessíveis por teclado (setas). Tocar ou focar uma tecnologia mostra onde ela foi usada.
+ * Abas acessíveis por teclado (setas); quebram em duas linhas para todas ficarem à vista. Tocar ou focar uma tecnologia mostra onde ela foi usada.
  */
 export function Habilidades() {
   const [indice, setIndice] = useState(0);
@@ -43,7 +43,7 @@ export function Habilidades() {
       className="relative jornada:min-h-[150dvh]"
     >
       <div className="mx-auto flex max-w-6xl flex-col justify-center px-5 py-24 jornada:sticky jornada:top-0 jornada:h-dvh jornada:py-10 estreita:jornada:justify-end">
-        <div className="w-full lg:max-w-[540px]">
+        <div className="w-full lg:max-w-[600px]">
           <Revelar className="veu">
             <h2 id="titulo-habilidades" className="titulo-secao">
               Habilidades
@@ -54,7 +54,7 @@ export function Habilidades() {
           </Revelar>
 
           <Revelar className="vidro mt-6 overflow-hidden rounded-card">
-            <div role="tablist" aria-label="Áreas" className="flex gap-1.5 overflow-x-auto border-b border-linha p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div role="tablist" aria-label="Áreas" className="flex flex-wrap gap-1.5 border-b border-linha p-2">
               {categorias.map((c, i) => {
                 const ativo = i === indice;
                 return (

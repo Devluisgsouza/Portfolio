@@ -3,6 +3,24 @@
  * Todos terminam com <colorspace_fragment> para sair certo com ou sem pós-processamento.
  */
 
+/**
+ * Silêncio: apaga o que a câmera vê por trás (ou na frente) do retrato da abertura,
+ * para as estrelas mais fortes não brigarem com o rosto. Medido em ângulo a partir da câmera,
+ * então vale para pontos a qualquer distância na mesma direção.
+ */
+const silencio = /* glsl */ `
+  uniform vec3 uSilCentro;
+  uniform float uSilRaio;
+  uniform float uSilForca;
+  float silencio(vec3 p) {
+    if (uSilForca <= 0.0) return 1.0;
+    vec3 a = normalize(p - cameraPosition);
+    vec3 c = normalize(uSilCentro - cameraPosition);
+    float ang = acos(clamp(dot(a, c), -1.0, 1.0));
+    return 1.0 - uSilForca * 0.92 * (1.0 - smoothstep(uSilRaio * 0.8, uSilRaio * 1.25, ang));
+  }
+`;
+
 /** Oscilação leve de cada neurônio e a esfera do `sudo` (Fibonacci pelo índice). */
 const comum = /* glsl */ `
   uniform float uTempo;
@@ -31,6 +49,7 @@ const comum = /* glsl */ `
 
 export const neuronioVertice = /* glsl */ `
   ${comum}
+  ${silencio}
   attribute float aBrilho;
   attribute float aProgresso;
   attribute float aGrupo;
@@ -57,7 +76,9 @@ export const neuronioVertice = /* glsl */ `
     float prof = -mv.z;
     // Some perto da câmera (não vira borrão) e esmaece bem longe.
     vAlfa = smoothstep(2.0, 12.0, prof) * (1.0 - smoothstep(600.0, 2400.0, prof) * 0.5);
-    vBrilho = clamp(b, 0.0, 1.6);
+    float sil = silencio(p);
+    vAlfa *= sil;
+    vBrilho = clamp(b, 0.0, 1.6) * sil;
     gl_PointSize = clamp(uTamanho * (0.55 + vBrilho * 1.3) * uEscala / prof, 1.0, 36.0);
     gl_Position = projectionMatrix * mv;
   }
@@ -82,6 +103,7 @@ export const neuronioFragmento = /* glsl */ `
 
 export const sinapseVertice = /* glsl */ `
   ${comum}
+  ${silencio}
   attribute float aLado;
   attribute float aProgresso;
   attribute float aCaminho;
@@ -97,7 +119,7 @@ export const sinapseVertice = /* glsl */ `
     vec3 p = lugar(position, aSorteNo, aIndice);
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     float prof = -mv.z;
-    vAlfa = smoothstep(2.0, 14.0, prof) * (1.0 - smoothstep(700.0, 2600.0, prof) * 0.4);
+    vAlfa = smoothstep(2.0, 14.0, prof) * (1.0 - smoothstep(700.0, 2600.0, prof) * 0.4) * silencio(p);
     vLado = aLado;
     vProgresso = aProgresso;
     vCaminho = aCaminho;
@@ -135,6 +157,7 @@ export const sinapseFragmento = /* glsl */ `
 
 /** Marcos: nós grandes (Vitto e seus passos, estações, etapas do processo). */
 export const marcoVertice = /* glsl */ `
+  ${silencio}
   attribute float aTamanho;
   attribute float aChave;
   attribute float aEtapa;
@@ -151,7 +174,7 @@ export const marcoVertice = /* glsl */ `
       : 1.0 - smoothstep(0.3, 0.7, abs(uProgresso - aChave - 0.5));
     vAtivo = ativo;
     float prof = -mv.z;
-    vAlfa = smoothstep(2.0, 10.0, prof);
+    vAlfa = smoothstep(2.0, 10.0, prof) * silencio(position);
     float respira = 1.0 + sin(uTempo * 1.6 + aChave) * 0.06;
     gl_PointSize = clamp(aTamanho * (0.7 + ativo * 0.6) * respira * uEscala / prof, 2.0, 120.0);
     gl_Position = projectionMatrix * mv;
