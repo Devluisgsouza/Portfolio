@@ -1,4 +1,3 @@
-import { Cursor } from "@/componentes/efeitos/Cursor";
 import { RolagemSuave } from "@/componentes/efeitos/RolagemSuave";
 import { Jornada } from "@/componentes/jornada/Jornada";
 import { MapaJornada } from "@/componentes/jornada/MapaJornada";
@@ -18,7 +17,6 @@ export default function Pagina() {
     <>
       <Jornada />
       <RolagemSuave />
-      <Cursor />
       <Navegacao />
       <MapaJornada />
       <main id="conteudo" className="relative" style={{ zIndex: "var(--z-conteudo)" }}>

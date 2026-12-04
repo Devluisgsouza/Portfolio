@@ -63,7 +63,6 @@ function Estacao({ projeto, indice, aoAbrir }: { projeto: Projeto; indice: numbe
                 href={projeto.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                data-cursor="abrir ↗"
                 className="inline-flex h-11 items-center gap-2 rounded-full bg-lav-500 px-5 text-[15px] font-semibold whitespace-nowrap text-fundo shadow-brilho transition-colors hover:bg-lav-300 active:scale-[0.97]"
               >
                 Ver no ar <ArrowUpRight weight="bold" className="size-4" aria-hidden />

@@ -67,7 +67,6 @@ export function CaseVitto() {
                   href={vitto.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  data-cursor="abrir ↗"
                   className="inline-flex h-12 items-center gap-2 rounded-full bg-lav-500 px-6 font-semibold whitespace-nowrap text-fundo shadow-brilho transition-colors hover:bg-lav-300 active:scale-[0.97]"
                 >
                   Ver o Vitto no ar <ArrowUpRight weight="bold" className="size-4" aria-hidden />
