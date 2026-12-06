@@ -28,6 +28,8 @@ export function Processo() {
       ref={secao}
       id="processo"
       data-trecho="processo"
+      // Pouso na 1ª etapa: a câmera já assentou (progresso ≥ 0,25) e a etapa 1 vai até 0,29.
+      data-pouso={0.26}
       aria-labelledby="titulo-processo"
       className="relative larga:jornada:min-h-[220dvh]"
     >

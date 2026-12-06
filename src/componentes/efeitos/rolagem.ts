@@ -18,13 +18,16 @@ const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2
 /**
  * Leva até a seção com o id dado e passa o foco para ela (teclado e leitor de tela).
  * Na jornada 3D é um voo: o trecho para no meio da tela, onde a câmera assenta,
- * e a duração cresce com a distância.
+ * e a duração cresce com a distância. Um trecho pode pedir outro ponto de pouso
+ * com `data-pouso` (fração 0..1 do trecho no centro da tela), como o Processo,
+ * que precisa chegar na primeira etapa e não no meio da fila.
  */
 export function rolarPara(id: string) {
   const alvo = document.getElementById(id);
   if (!alvo) return;
   const jornada = document.documentElement.classList.contains("jornada") && alvo.hasAttribute("data-trecho");
-  const deslocamento = jornada ? alvo.offsetHeight / 2 - window.innerHeight / 2 : -72;
+  const pouso = Number(alvo.dataset.pouso ?? 0.5);
+  const deslocamento = jornada ? alvo.offsetHeight * pouso - window.innerHeight / 2 : -72;
   const destino = Math.max(0, alvo.getBoundingClientRect().top + window.scrollY + deslocamento);
 
   if (lenis) {
