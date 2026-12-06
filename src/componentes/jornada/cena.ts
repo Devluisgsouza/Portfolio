@@ -394,7 +394,8 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
     let forca = 0;
     if (temMouse && completo) {
       raio.origin.copy(camera.position);
-      raio.direction.set(mouseSuave.x, mouseSuave.y, 0.5).unproject(camera).sub(camera.position).normalize();
+      // O buraco segue o cursor de verdade, sem a suavização da paralaxe: com ela, ficava para trás.
+      raio.direction.set(mouse.x, mouse.y, 0.5).unproject(camera).sub(camera.position).normalize();
       plano.setFromNormalAndCoplanarPoint(r.plano.normal, r.plano.ponto);
       if (raio.intersectPlane(plano, ponto)) {
         r.paraLocal(ponto);
