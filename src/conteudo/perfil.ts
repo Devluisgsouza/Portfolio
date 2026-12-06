@@ -18,5 +18,5 @@ export const site = {
   url: "https://portfolio-alpha-gilt-97.vercel.app",
   titulo: "Luis Guilherme de Souza | Desenvolvedor especialista em IA",
   descricao:
-    "Portfólio de Luis Guilherme de Souza, desenvolvedor que usa IA para criar produtos reais e completos, como o Vitto, SaaS de gestão para clínicas.",
+    "Portfólio de Luis Guilherme de Souza, desenvolvedor que usa IA para criar produtos reais e completos, como o Vitto, SaaS de gestão para clínicas já lançado e com usuários.",
 } as const;

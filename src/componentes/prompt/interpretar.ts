@@ -40,7 +40,7 @@ const intencoes: Intencao[] = [
   {
     palavras: ["vitto", "saas", "clinica", "prontuario", "carro chefe", "carro-chefe", "principal"],
     resposta: () =>
-      secao("vitto", `${vitto.nome}: ${vitto.resumo} É o projeto principal. Voando até ele.`),
+      secao("vitto", `${vitto.nome}: ${vitto.resumo} É o projeto principal, já lançado e com usuários. Voando até ele.`),
   },
   {
     palavras: ["contato", "falar", "conversar", "email", "e-mail", "whatsapp", "contratar", "orcamento", "linkedin", "github", "chamar"],

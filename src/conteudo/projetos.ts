@@ -13,7 +13,7 @@ function celular(slug: string, alt: string): Imagem {
 export const vitto: Projeto = {
   slug: "vitto",
   nome: "Vitto",
-  tipo: "SaaS em produção",
+  tipo: "SaaS lançado, com usuários",
   url: "https://vitto.ia.br/",
   resumo: "Gestão com IA para clínicas e consultórios brasileiros.",
   oQueE:

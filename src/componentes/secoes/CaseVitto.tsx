@@ -25,7 +25,7 @@ export function CaseVitto() {
         >
           {k === 0 && (
             <Revelar className="veu mb-8 max-w-[52ch]">
-              <p className="font-mono text-sm text-lav-300">Projeto principal · SaaS em produção</p>
+              <p className="font-mono text-sm text-lav-300">Projeto principal · {vitto.tipo}</p>
               <h2
                 id="titulo-vitto"
                 className="mt-3 font-titulo text-[clamp(3rem,9vw,7rem)] leading-[0.9] font-extrabold tracking-[-0.04em]"
