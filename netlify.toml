@@ -1,9 +1,0 @@
-[build]
-  command = "pnpm build"
-  publish = "out"
-
-# O export estático gera a imagem de compartilhamento sem extensão.
-[[headers]]
-  for = "/opengraph-image"
-  [headers.values]
-    Content-Type = "image/png"

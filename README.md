@@ -12,7 +12,8 @@ pnpm start        # serve out/ localmente
 pnpm lint && pnpm typecheck && pnpm test
 ```
 
-Deploy na Netlify: comando `pnpm build`, pasta publicada `out` (ver `netlify.toml`).
+Deploy na Vercel: comando `pnpm build`, pasta publicada `out`. O `vercel.json` dá à imagem de compartilhamento
+(`/opengraph-image`, sem extensão no export) o tipo `image/png`.
 
 ## Onde editar o conteúdo
 

@@ -15,7 +15,7 @@ export const perfil = {
 
 export const site = {
   /** Domínio público. Se ganhar um domínio próprio, troque só aqui. */
-  url: "https://devluisportfolio.netlify.app",
+  url: "https://portfolio-alpha-gilt-97.vercel.app",
   titulo: "Luis Guilherme de Souza | Desenvolvedor especialista em IA",
   descricao:
     "Portfólio de Luis Guilherme de Souza, desenvolvedor que usa IA para criar produtos reais e completos, como o Vitto, SaaS de gestão para clínicas.",

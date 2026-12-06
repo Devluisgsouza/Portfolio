@@ -1,5 +1,5 @@
-# Local Netlify folder
-.netlify
+# Pasta local da Vercel
+.vercel
 
 node_modules
 .next

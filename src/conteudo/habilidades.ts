@@ -67,8 +67,8 @@ export const categorias: CategoriaHabilidade[] = [
     nome: "Deploy e ferramentas",
     descricao: "Do commit ao ar, medindo o que importa.",
     itens: [
-      { nome: "Vercel", usadoEm: "Vitto, Coloproctologia e Camila Lichand" },
-      { nome: "Netlify", usadoEm: "Weather City, Chat FURIA, Costs e este site" },
+      { nome: "Vercel", usadoEm: "Vitto, Coloproctologia, Camila Lichand e este site" },
+      { nome: "Netlify", usadoEm: "Weather City, Chat FURIA e Costs" },
       { nome: "Git e GitHub", usadoEm: "Todos os projetos" },
       { nome: "Vite", usadoEm: "Projetos front-end" },
       { nome: "Sentry", usadoEm: "Monitoramento de erros do Vitto" },
