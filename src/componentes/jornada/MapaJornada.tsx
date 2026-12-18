@@ -2,17 +2,17 @@
 
 import { motion, useScroll } from "motion/react";
 import { useEffect, useState } from "react";
-import { projetos, vitto } from "@/conteudo/projetos";
+import { luguys, projetos } from "@/conteudo/projetos";
 import { rolarPara } from "../efeitos/rolagem";
 
 type Ponto = { rotulo: string; alvo: string; trechos: (id: string) => boolean };
 
 const PONTOS: Ponto[] = [
   { rotulo: "Início", alvo: "inicio", trechos: (id) => id === "inicio" },
-  { rotulo: vitto.nome, alvo: "vitto", trechos: (id) => id.startsWith("vitto-") },
+  { rotulo: luguys.nome, alvo: luguys.slug, trechos: (id) => id.startsWith(`${luguys.slug}-`) },
   ...projetos.map((p) => ({
     rotulo: p.nome,
-    alvo: `projeto-${p.slug}`,
+    alvo: p.slug,
     trechos: (id: string) => id === `projeto-${p.slug}`,
   })),
   { rotulo: "Processo", alvo: "processo", trechos: (id) => id === "processo" },

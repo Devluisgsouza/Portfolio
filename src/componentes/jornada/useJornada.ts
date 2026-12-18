@@ -15,6 +15,11 @@ function useClasseHtml(classe: string) {
   );
 }
 
+/** O layout da jornada vale (o 3D é esperado ou já desenha). */
+export function useJornada() {
+  return useClasseHtml("jornada");
+}
+
 /** A cena 3D está desenhando (o retrato estático e as imagens de apoio saem). */
 export function useJornadaAtiva() {
   return useClasseHtml("jornada-ativa");

@@ -3,18 +3,23 @@
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useRef, useState } from "react";
 import { etapas } from "@/conteudo/processo";
+import { useTelaEstreita } from "../efeitos/preferencias";
 import { Revelar } from "../efeitos/Revelar";
+import { Deslizante } from "../jornada/Deslizante";
+import { SEM_SUBIR } from "../jornada/deslize";
 import { etapaDoProgresso } from "../jornada/etapas";
 import { useJornadaAtiva } from "../jornada/useJornada";
 
 /**
  * Da ideia ao produto no ar. Na jornada, a câmera vê 5 nós em fila no alto da tela
  * e um pulso de luz acende cada etapa conforme a rolagem; a etapa acesa também
- * ganha destaque aqui no HTML (mesma conta da cena). Sem 3D, as etapas aparecem ao entrar na tela.
+ * ganha destaque aqui no HTML (mesma conta da cena). Em tela estreita, as etapas
+ * atravessam da direita para a esquerda, uma por vez. Sem 3D, as etapas aparecem ao entrar na tela.
  */
 export function Processo() {
   const reduzido = useReducedMotion();
   const ativa = useJornadaAtiva();
+  const estreita = useTelaEstreita();
   const secao = useRef<HTMLElement>(null);
   const [atual, setAtual] = useState(0);
   const { scrollYProgress } = useScroll({ target: secao, offset: ["start center", "end center"] });
@@ -33,7 +38,8 @@ export function Processo() {
       aria-labelledby="titulo-processo"
       className="relative larga:jornada:min-h-[220dvh]"
     >
-      <div className="mx-auto flex max-w-6xl flex-col px-5 py-24 larga:jornada:sticky larga:jornada:top-0 larga:jornada:h-dvh larga:jornada:justify-end larga:jornada:pt-[24dvh] larga:jornada:pb-10 estreita:jornada:pt-[45dvh]">
+      <div className="mx-auto flex max-w-6xl flex-col px-5 py-24 larga:jornada:sticky larga:jornada:top-0 larga:jornada:h-dvh larga:jornada:justify-end larga:jornada:pt-[24dvh] larga:jornada:pb-10 estreita:jornada:pt-0 estreita:jornada:pb-[40dvh]">
+        <div className="estreita:jornada:flex estreita:jornada:h-dvh estreita:jornada:items-end estreita:jornada:pb-[12dvh]">
         <Revelar className="veu">
           <h2 id="titulo-processo" className="titulo-secao max-w-[18ch]">
             Como eu trabalho com IA
@@ -42,17 +48,16 @@ export function Processo() {
             Da ideia ao produto no ar, com agentes de IA em cada etapa e eu decidindo o que importa.
           </p>
         </Revelar>
+        </div>
 
-        <ol className="mt-10 grid gap-6 lg:grid-cols-5 lg:gap-4">
+        {/* Miolo: em tela estreita, a luz da cena acende as etapas enquanto ele passa (ver Jornada.tsx). */}
+        <ol data-miolo className="mt-10 grid gap-6 lg:grid-cols-5 lg:gap-4 estreita:jornada:mt-0 estreita:jornada:block">
           {etapas.map((etapa, i) => {
-            const destaque = !ativa || i === atual;
+            // Tela estreita mostra uma etapa por vez: nenhuma fica apagada.
+            const destaque = !ativa || estreita || i === atual;
             return (
-              <Revelar
-                key={etapa.titulo}
-                como="li"
-                atraso={0.1 + i * 0.08}
-                className="relative"
-              >
+              <Deslizante key={etapa.titulo} como="li" altura="curta">
+              <Revelar atraso={0.1 + i * 0.08} className={`relative h-full estreita:jornada:h-auto ${SEM_SUBIR}`}>
                 <div className={`vidro h-full rounded-card p-4 transition-opacity duration-500 ${destaque ? "opacity-100" : "opacity-45"}`}>
                 <p className="font-mono text-xs text-lav-300" aria-hidden>
                   {String(i + 1).padStart(2, "0")}
@@ -77,6 +82,7 @@ export function Processo() {
                 </div>
                 </div>
               </Revelar>
+              </Deslizante>
             );
           })}
         </ol>

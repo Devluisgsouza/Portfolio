@@ -2,7 +2,7 @@ import { RolagemSuave } from "@/componentes/efeitos/RolagemSuave";
 import { Jornada } from "@/componentes/jornada/Jornada";
 import { MapaJornada } from "@/componentes/jornada/MapaJornada";
 import { ModoPrompt } from "@/componentes/prompt/ModoPrompt";
-import { CaseVitto } from "@/componentes/secoes/CaseVitto";
+import { CaseLuguys } from "@/componentes/secoes/CaseLuguys";
 import { Contato } from "@/componentes/secoes/Contato";
 import { Habilidades } from "@/componentes/secoes/Habilidades";
 import { Hero } from "@/componentes/secoes/Hero";
@@ -21,7 +21,7 @@ export default function Pagina() {
       <MapaJornada />
       <main id="conteudo" className="relative" style={{ zIndex: "var(--z-conteudo)" }}>
         <Hero />
-        <CaseVitto />
+        <CaseLuguys />
         <Projetos />
         <Processo />
         <Habilidades />

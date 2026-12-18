@@ -48,10 +48,10 @@ describe("rede", () => {
     expect(grupos.size).toBe(categorias.length);
   });
 
-  it("o caminho junta as estações que dividem o mesmo nó (passos do Vitto)", () => {
+  it("o caminho junta as estações que dividem o mesmo nó (passos da Luguys)", () => {
     const pontos = pontosDoCaminho(ESTACOES);
-    expect(pontos.length).toBe(ESTACOES.length - 1 - 5);
-    expect(pontos[1]!.t).toBeCloseTo((1.5 + 6.5) / 2);
+    expect(pontos.length).toBe(ESTACOES.length - 1 - 4);
+    expect(pontos[1]!.t).toBeCloseTo((1.5 + 5.5) / 2);
   });
 });
 

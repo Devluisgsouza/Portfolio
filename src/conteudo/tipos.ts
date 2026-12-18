@@ -38,7 +38,14 @@ export type CategoriaHabilidade = {
   id: string;
   nome: string;
   descricao: string;
-  itens: { nome: string; usadoEm: string }[];
+  itens: Habilidade[];
+};
+
+export type Habilidade = {
+  nome: string;
+  usadoEm: string;
+  /** Arquivo em public/imagens/icones/<icone>.svg. Sem ícone, a tela mostra o nome escrito. */
+  icone?: string;
 };
 
 export type EtapaProcesso = {

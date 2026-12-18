@@ -89,17 +89,40 @@ export function progressoLocal(topo: number, altura: number, centro: number): nu
   return Math.min(Math.max((centro - topo) / altura, 0), 1);
 }
 
+/** Faixa do trecho em que as etapas do processo acendem (ver `etapaDoProgresso`). */
+const MIOLO = { de: 0.15, ate: 0.85 } as const;
+
+/**
+ * Leva o miolo medido no DOM (frações `de`..`ate` do trecho) para a faixa em que a cena espera
+ * encontrá-lo, esticando o antes e o depois. Contínua: 0 continua 0 e 1 continua 1.
+ */
+export function ajustarMiolo(local: number, de: number, ate: number): number {
+  if (!(de > 0 && ate > de && ate < 1)) return local;
+  if (local <= de) return (local / de) * MIOLO.de;
+  if (local >= ate) return MIOLO.ate + ((local - ate) / (1 - ate)) * (1 - MIOLO.ate);
+  return MIOLO.de + ((local - de) / (ate - de)) * (MIOLO.ate - MIOLO.de);
+}
+
+export type TrechoMedido = {
+  indice: number;
+  topo: number;
+  altura: number;
+  /** Onde fica o miolo do trecho, em frações da altura dele. */
+  miolo?: { de: number; ate: number };
+};
+
 /**
  * Progresso global a partir dos trechos medidos (em ordem de estação).
  * Vale o último trecho cujo topo já passou do centro da tela: assim t é contínuo.
  */
-export function progressoGlobal(trechos: readonly { indice: number; topo: number; altura: number }[], centro: number): number {
+export function progressoGlobal(trechos: readonly TrechoMedido[], centro: number): number {
   let atual: (typeof trechos)[number] | undefined;
   for (const tr of trechos) {
     if (tr.topo <= centro && (!atual || tr.indice > atual.indice)) atual = tr;
   }
   if (!atual) return 0;
-  return atual.indice + progressoLocal(atual.topo, atual.altura, centro);
+  const local = progressoLocal(atual.topo, atual.altura, centro);
+  return atual.indice + (atual.miolo ? ajustarMiolo(local, atual.miolo.de, atual.miolo.ate) : local);
 }
 
 

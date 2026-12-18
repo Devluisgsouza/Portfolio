@@ -4,7 +4,7 @@
  * ("leve-me até o Vitto") faz a câmera da jornada voar até lá.
  * Roda inteiro no navegador, por palavras-chave. Sem API, sem custo por visita.
  */
-import { projetos, vitto } from "@/conteudo/projetos";
+import { luguys, vitto } from "@/conteudo/projetos";
 
 export type Acao =
   | { tipo: "rolar"; alvo: string }
@@ -14,7 +14,7 @@ export type Acao =
 
 export type Resposta = { texto: string; acao: Acao };
 
-export const SUGESTOES = ["leve-me até o Vitto", "quais tecnologias você usa?", "como você usa IA?", "quero falar com você"];
+export const SUGESTOES = ["leve-me até a Luguys", "quais tecnologias você usa?", "como você usa IA?", "quero falar com você"];
 
 /** Minúsculas, sem acento e sem pontuação. */
 export function normalizar(texto: string): string {
@@ -38,9 +38,17 @@ const intencoes: Intencao[] = [
     resposta: () => ({ texto: "Pronto, o e-mail foi copiado.", acao: { tipo: "copiar-email" } }),
   },
   {
-    palavras: ["vitto", "saas", "clinica", "prontuario", "carro chefe", "carro-chefe", "principal"],
+    palavras: ["vitto", "saas", "clinica", "prontuario"],
+    resposta: () => secao(vitto.slug, `${vitto.nome}: ${vitto.resumo} Já lançado e com usuários. Voando até ele.`),
+  },
+  {
+    palavras: ["demonstracao", "demonstracoes", "modelo", "modelos", "demo", "demos"],
     resposta: () =>
-      secao("vitto", `${vitto.nome}: ${vitto.resumo} É o projeto principal, já lançado e com usuários. Voando até ele.`),
+      secao(`${luguys.slug}-demonstracoes`, "Todos os meus projetos de demonstração estão no site da Luguys. Levando você até o link."),
+  },
+  {
+    palavras: ["luguys", "marca", "carro chefe", "carro-chefe", "principal"],
+    resposta: () => secao(luguys.slug, `${luguys.nome}: ${luguys.resumo} É o meu projeto principal. Voando até lá.`),
   },
   {
     palavras: ["contato", "falar", "conversar", "email", "e-mail", "whatsapp", "contratar", "orcamento", "linkedin", "github", "chamar"],
@@ -56,7 +64,7 @@ const intencoes: Intencao[] = [
   },
   {
     palavras: ["projetos", "projeto", "trabalhos", "portfolio", "cases", "fez", "construiu"],
-    resposta: () => secao("projetos", "Seis projetos no ar. O Vitto vem primeiro, os outros cinco logo depois."),
+    resposta: () => secao(luguys.slug, "A Luguys é o principal e o Vitto vem logo depois. Os de demonstração estão no site da Luguys."),
   },
   {
     palavras: ["quem e voce", "quem e", "sobre", "voce e", "idade", "formacao", "onde mora", "jacarei"],
@@ -92,18 +100,9 @@ export function interpretar(entrada: string, { tem3d = true }: Opcoes = {}): Res
 
   if (["ajuda", "help", "comandos", "?"].includes(frase)) {
     return {
-      texto: "Tente: projetos, vitto, processo, habilidades, sobre, contato ou o nome de um projeto. Tem também um comando escondido.",
+      texto: "Tente: luguys, vitto, demonstrações, processo, habilidades, sobre ou contato. Tem também um comando escondido.",
       acao: { tipo: "nenhuma" },
     };
-  }
-
-  // O nome de um projeto leva até a estação dele.
-  const projeto = projetos.find((p) => {
-    const nome = normalizar(p.nome);
-    return frase.includes(nome) || frase.includes(normalizar(p.slug).replace(/-/g, " ")) || frase.split(" ").includes(nome.split(" ")[0]!);
-  });
-  if (projeto && !frase.includes("vitto")) {
-    return secao(`projeto-${projeto.slug}`, `${projeto.nome}: ${projeto.resumo} Voando até lá.`);
   }
 
   for (const intencao of intencoes) {
@@ -111,7 +110,7 @@ export function interpretar(entrada: string, { tem3d = true }: Opcoes = {}): Res
   }
 
   return {
-    texto: "Não entendi esse pedido. Tente projetos, vitto, processo, habilidades ou contato.",
+    texto: "Não entendi esse pedido. Tente luguys, vitto, processo, habilidades ou contato.",
     acao: { tipo: "nenhuma" },
   };
 }

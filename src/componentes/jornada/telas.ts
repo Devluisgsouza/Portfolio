@@ -1,6 +1,6 @@
 /**
  * Telas 3D dos projetos: um plano por projeto com o print como textura.
- * O Vitto tem uma tela só, que troca de print a cada passo do case; num print de celular
+ * A Luguys tem uma tela só, que troca de print a cada passo do case; num print de celular
  * a moldura encolhe para o formato do celular.
  * Texturas carregam quando a câmera está a até duas estações de distância.
  */
@@ -24,7 +24,7 @@ import { telaFragmento, telaVertice } from "./sombreadores";
 export type FonteTela = {
   slug: string;
   no: Vetor;
-  /** Índices das estações onde a tela aparece (vários no Vitto). */
+  /** Índices das estações onde a tela aparece (vários no case). */
   estacoes: number[];
   imagens: { url: string; aspecto: number }[];
 };
@@ -117,12 +117,12 @@ export function criarTelas(fontes: FonteTela[], cores: { fundo: Color; borda: Co
         const ultima = tela.fonte.estacoes.at(-1)! + 0.5;
         const distancia = t < primeira ? primeira - t : t > ultima ? t - ultima : 0;
         if (distancia < 2.2) carregar(tela);
-        // Só aparece no fim do trecho anterior: a 1ª tela do Vitto não pode surgir ainda na abertura.
+        // Só aparece no fim do trecho anterior: a 1ª tela do case não pode surgir ainda na abertura.
         tela.opacidade = 1 - suave(0.3, 0.7, distancia);
         tela.mesh.visible = tela.opacidade > 0.01;
         if (!tela.mesh.visible) continue;
 
-        // Passo atual (Vitto) e troca suave entre prints.
+        // Passo atual (case) e troca suave entre prints.
         const n = tela.fonte.imagens.length;
         const desejado = Math.min(Math.max(Math.round(t - primeira), 0), n - 1);
         if (desejado !== tela.destino && tela.mistura === 0) tela.destino = desejado;

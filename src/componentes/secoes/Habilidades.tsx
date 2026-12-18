@@ -9,7 +9,7 @@ import { focarHabilidade } from "../prompt/eventos";
 /**
  * Habilidades: na jornada, cada área é um aglomerado de neurônios ao lado do painel;
  * escolher uma área leva a câmera até ela e acende o aglomerado.
- * Abas acessíveis por teclado (setas); quebram em duas linhas para todas ficarem à vista. Tocar ou focar uma tecnologia mostra onde ela foi usada.
+ * Abas acessíveis por teclado (setas); quebram em duas linhas para todas ficarem à vista. Cada tecnologia é o ícone dela (ou o nome, quando não há logo); tocar ou focar mostra onde ela foi usada.
  */
 export function Habilidades() {
   const [indice, setIndice] = useState(0);
@@ -49,7 +49,7 @@ export function Habilidades() {
               Habilidades
             </h2>
             <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-texto-2 estreita:jornada:hidden">
-              IA no centro de tudo. Escolha uma área e toque numa tecnologia para ver onde ela foi usada.
+              IA no centro de tudo. Escolha uma área e toque num ícone para ver onde ela foi usada.
             </p>
           </Revelar>
 
@@ -89,22 +89,35 @@ export function Habilidades() {
             </div>
 
             <div role="tabpanel" id={`${base}-painel`} aria-labelledby={`${base}-aba-${categoria.id}`}>
-              <ul className="flex flex-wrap gap-2 p-4 sm:p-5">
+              <ul className="flex flex-wrap gap-2.5 p-4 sm:p-5">
                 {categoria.itens.map((it, i) => (
                   <li key={it.nome}>
                     <button
                       type="button"
                       aria-pressed={foco === i}
+                      aria-label={it.icone ? it.nome : undefined}
+                      title={it.icone ? it.nome : undefined}
                       onClick={() => setFoco(foco === i ? null : i)}
                       onPointerEnter={(e) => e.pointerType === "mouse" && setFoco(i)}
                       onFocus={() => setFoco(i)}
-                      className={`rounded-full border px-3 py-1.5 text-[13px] transition-colors ${
-                        foco === i
-                          ? "border-lav-300 bg-lav-500 text-fundo"
-                          : "border-linha-forte text-texto hover:border-lav-300 active:bg-lav-50/10"
-                      }`}
+                      className={
+                        it.icone
+                          ? `block size-12 rounded-[12px] transition-[scale,box-shadow] duration-200 active:scale-95 ${
+                              foco === i ? "scale-110 shadow-[0_0_0_2px_var(--color-lav-300)]" : ""
+                            }`
+                          : `h-12 rounded-[12px] border px-3.5 text-[13px] transition-colors ${
+                              foco === i
+                                ? "border-lav-300 bg-lav-500 text-fundo"
+                                : "border-linha-forte text-texto hover:border-lav-300 active:bg-lav-50/10"
+                            }`
+                      }
                     >
-                      {it.nome}
+                      {it.icone ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- SVG local num export estático
+                        <img src={`/imagens/icones/${it.icone}.svg`} alt="" width={48} height={48} loading="lazy" className="size-full" />
+                      ) : (
+                        it.nome
+                      )}
                     </button>
                   </li>
                 ))}

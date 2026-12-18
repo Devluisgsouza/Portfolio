@@ -28,7 +28,7 @@ export function Hero() {
         <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-texto-2">{perfil.frase}</p>
 
         <div className="mt-9 flex flex-wrap items-center gap-3">
-          <Botao href="#vitto">
+          <Botao href="#luguys">
             Ver projetos <ArrowDown weight="bold" className="size-4" aria-hidden />
           </Botao>
           <Botao href="#contato" variante="fantasma">

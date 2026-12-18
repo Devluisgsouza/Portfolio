@@ -24,7 +24,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { categorias } from "@/conteudo/habilidades";
-import { passosVitto, projetos } from "@/conteudo/projetos";
+import { luguys, passosLuguys, projetos } from "@/conteudo/projetos";
 import type { Imagem } from "@/conteudo/tipos";
 import { ESTACOES, RETRATO, indiceDe, type Vetor } from "./estacoes";
 import { LIMITE_QUADRO_MS, mediana } from "./nivel";
@@ -90,7 +90,7 @@ const url = (img: Imagem, nivel: Nivel) => {
 export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Promise<Cena> {
   const completo = op.nivel === "completo";
   const sortear = sorteador(11);
-  const iVitto = indiceDe(`vitto-${passosVitto[0]!.id}`);
+  const iCase = indiceDe(`${luguys.slug}-${passosLuguys[0]!.id}`);
   const iProcesso = indiceDe("processo");
   const iHabilidades = indiceDe("habilidades");
   const iSobre = indiceDe("sobre");
@@ -198,22 +198,22 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
   );
   sinapses.frustumCulled = false;
 
-  // ── Marcos: Vitto e seus passos, estações de projeto, etapas do processo, áreas de habilidade ──
+  // ── Marcos: Luguys e seus passos, estações de projeto, etapas do processo, áreas de habilidade ──
   const marcos: { p: Vetor; tamanho: number; chave: number; etapa: number }[] = [];
   const ligacoes: { a: Vetor; b: Vetor; chave: number; etapa: number }[] = [];
   const atras = (no: Vetor, olhar: Vetor, d: number): Vetor => {
     const v = new Vector3(...olhar).normalize().multiplyScalar(-d).add(new Vector3(...no));
     return [v.x, v.y, v.z];
   };
-  const vitto = ESTACOES[iVitto]!;
-  const centroVitto = atras(vitto.no, [0, 0, 1], 4);
-  // O nó do Vitto brilha sempre (chave fora do caminho): é o maior da rede.
-  marcos.push({ p: centroVitto, tamanho: 48, chave: -10, etapa: -1 });
-  passosVitto.forEach((_, k) => {
-    const a = -Math.PI / 2 + (k / passosVitto.length) * Math.PI * 2 + 0.3;
-    const p: Vetor = [vitto.no[0] + Math.cos(a) * 27, vitto.no[1] + Math.sin(a) * 17, vitto.no[2] - 7];
-    marcos.push({ p, tamanho: 9, chave: iVitto + k, etapa: -1 });
-    ligacoes.push({ a: centroVitto, b: p, chave: iVitto + k, etapa: -1 });
+  const noCase = ESTACOES[iCase]!;
+  const centroCase = atras(noCase.no, [0, 0, 1], 4);
+  // O nó da Luguys brilha sempre (chave fora do caminho): é o maior da rede.
+  marcos.push({ p: centroCase, tamanho: 48, chave: -10, etapa: -1 });
+  passosLuguys.forEach((_, k) => {
+    const a = -Math.PI / 2 + (k / passosLuguys.length) * Math.PI * 2 + 0.3;
+    const p: Vetor = [noCase.no[0] + Math.cos(a) * 27, noCase.no[1] + Math.sin(a) * 17, noCase.no[2] - 7];
+    marcos.push({ p, tamanho: 9, chave: iCase + k, etapa: -1 });
+    ligacoes.push({ a: centroCase, b: p, chave: iCase + k, etapa: -1 });
   });
   ESTACOES.forEach((e, i) => {
     if (e.tipo === "projeto") marcos.push({ p: atras(e.no, e.olhar, 3), tamanho: 40, chave: i, etapa: -1 });
@@ -274,10 +274,10 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
   // ── Telas ──
   const fontes: FonteTela[] = [
     {
-      slug: "vitto",
-      no: vitto.no,
-      estacoes: passosVitto.map((p) => indiceDe(`vitto-${p.id}`)),
-      imagens: passosVitto.map((p) => url(p.imagem, op.nivel)),
+      slug: luguys.slug,
+      no: noCase.no,
+      estacoes: passosLuguys.map((p) => indiceDe(`${luguys.slug}-${p.id}`)),
+      imagens: passosLuguys.map((p) => url(p.imagem, op.nivel)),
     },
     ...projetos.map((p) => {
       const i = indiceDe(`projeto-${p.slug}`);
@@ -305,7 +305,7 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
     passo,
     ancora: inicio.no,
     olhar: inicio.olhar,
-    destinos: destinosEntre(0.6, iVitto + 4),
+    destinos: destinosEntre(0.6, iCase + 4),
     sortear,
     cores: coresRetrato,
     tamanho: 0.7,
@@ -501,7 +501,7 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
     ri.uTempo.value = tempo;
     ri.uMontagem.value = Math.min(tempo / 2.4, 1);
     ri.uDesfazer.value = suave(0.62, 1.45, tSuave);
-    retratoInicio.pontos.visible = tSuave < iVitto + 2;
+    retratoInicio.pontos.visible = tSuave < iCase + 2;
     mouseNoRetrato(retratoInicio, dt);
     // Enquanto o retrato está montado, apaga o que fica atrás dele na tela.
     silencio.uSilCentro.value.copy(retratoInicio.plano.ponto);

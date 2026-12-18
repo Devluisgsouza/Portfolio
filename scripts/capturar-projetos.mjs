@@ -1,6 +1,6 @@
 // Captura prints dos projetos com o Chrome instalado, num perfil temporário
 // (sem login, sem cookies): só o que qualquer visitante vê.
-// Uso: pnpm assets:projetos   (CHROME_PATH para outro caminho do Chrome)
+// Uso: pnpm assets:projetos [slug]   (CHROME_PATH para outro caminho do Chrome)
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -46,24 +46,32 @@ async function rolarAte(page, regex, deslocamento = 150) {
   await espera(1200);
 }
 
+/** Rola em passos (para disparar o que carrega tarde) até a seção com o id dado. */
+async function rolarAteId(page, id) {
+  await page.evaluate(async (alvo) => {
+    document.documentElement.style.scrollBehavior = "auto";
+    const topo = () => document.getElementById(alvo).getBoundingClientRect().top;
+    while (topo() > 4) {
+      window.scrollBy({ top: Math.min(topo(), window.innerHeight * 0.6), behavior: "instant" });
+      await new Promise((r) => setTimeout(r, 200));
+    }
+  }, id);
+  await espera(2500);
+}
+
 /** Cada item: slug, nome do arquivo, url, viewport e preparo opcional. */
+const LUGUYS = "https://luguys.com.br/";
 const capturas = [
+  { slug: "luguys", nome: "inicio", url: LUGUYS, vp: DESKTOP, extra: 4000 },
+  { slug: "luguys", nome: "inicio-celular", url: LUGUYS, vp: CELULAR, extra: 4000 },
+  { slug: "luguys", nome: "portfolio", url: LUGUYS, vp: DESKTOP, extra: 3000, preparo: (p) => rolarAteId(p, "portfolio") },
+  { slug: "luguys", nome: "simulador", url: LUGUYS, vp: DESKTOP, extra: 3000, preparo: (p) => rolarAteId(p, "simulador") },
   { slug: "vitto", nome: "inicio", url: "https://vitto.ia.br/", vp: DESKTOP },
   { slug: "vitto", nome: "inicio-celular", url: "https://vitto.ia.br/", vp: CELULAR },
   { slug: "vitto", nome: "whatsapp", url: "https://vitto.ia.br/funcionalidades", vp: DESKTOP, preparo: (p) => rolarAte(p, /atende pelo WhatsApp/) },
   { slug: "vitto", nome: "prontuario", url: "https://vitto.ia.br/funcionalidades", vp: DESKTOP, preparo: (p) => rolarAte(p, /evolução se escreve/) },
   { slug: "vitto", nome: "assistente", url: "https://vitto.ia.br/funcionalidades", vp: DESKTOP, preparo: (p) => rolarAte(p, /Pergunte ao Vi/) },
   { slug: "vitto", nome: "gestao", url: "https://vitto.ia.br/funcionalidades", vp: DESKTOP, preparo: (p) => rolarAte(p, /^Financeiro$/) },
-  { slug: "coloproctologia", nome: "inicio", url: "https://coloproctologia.vercel.app/", vp: DESKTOP, extra: 3500 },
-  { slug: "coloproctologia", nome: "jornada", url: "https://coloproctologia.vercel.app/", vp: DESKTOP, extra: 3500, preparo: (p) => rolarAte(p, /jornada do alimento/, 0) },
-  { slug: "coloproctologia", nome: "inicio-celular", url: "https://coloproctologia.vercel.app/", vp: CELULAR, extra: 3500 },
-  { slug: "camila-lichand", nome: "inicio", url: "https://camila-lichand.vercel.app/", vp: DESKTOP },
-  { slug: "camila-lichand", nome: "inicio-celular", url: "https://camila-lichand.vercel.app/", vp: CELULAR },
-  { slug: "weather-city", nome: "inicio", url: "https://weathercitypage.netlify.app/", vp: DESKTOP, preparo: async (p) => { await clicarTexto(p, /São Paulo/); await espera(2500); } },
-  { slug: "weather-city", nome: "inicio-celular", url: "https://weathercitypage.netlify.app/", vp: CELULAR, preparo: async (p) => { await clicarTexto(p, /São Paulo/); await espera(2500); } },
-  { slug: "chat-furia", nome: "inicio", url: "https://chat-furia.netlify.app/", vp: DESKTOP, preparo: async (p) => { await clicarTexto(p, /Line-up/); await espera(3000); } },
-  { slug: "chat-furia", nome: "inicio-celular", url: "https://chat-furia.netlify.app/", vp: CELULAR, preparo: async (p) => { await clicarTexto(p, /Line-up/); await espera(3000); } },
-  { slug: "costs", nome: "login", url: "https://costsprojects.netlify.app/", vp: DESKTOP },
 ];
 
 async function salvarWebp(png, slug, nome, celular) {
@@ -78,7 +86,8 @@ async function salvarWebp(png, slug, nome, celular) {
 const perfil = await mkdtemp(path.join(tmpdir(), "captura-"));
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: perfil, args: ["--hide-scrollbars"] });
 try {
-  for (const c of capturas) {
+  const filtro = process.argv[2];
+  for (const c of capturas.filter((x) => !filtro || x.slug === filtro)) {
     const page = await browser.newPage();
     await page.setViewport(c.vp);
     if (c.vp.isMobile) {
@@ -99,7 +108,3 @@ try {
   await browser.close();
   await rm(perfil, { recursive: true, force: true });
 }
-
-// O Costs exige login: usa o print interno que já estava no repositório.
-await salvarWebp(await sharp("scripts/fontes/costs-projeto.png").png().toBuffer(), "costs", "projeto", false);
-console.log("ok costs projeto (print existente)");

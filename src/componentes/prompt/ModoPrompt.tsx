@@ -173,7 +173,7 @@ export function ModoPrompt() {
             onChange={(e) => setEntrada(e.target.value)}
             autoComplete="off"
             spellCheck={false}
-            placeholder="Ex.: me mostra o Vitto"
+            placeholder="Ex.: me mostra a Luguys"
             className="h-11 min-w-0 flex-1 bg-transparent font-mono text-[15px] text-texto outline-none placeholder:text-texto-3"
           />
           <button

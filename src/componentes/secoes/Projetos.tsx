@@ -6,6 +6,9 @@ import { projetos } from "@/conteudo/projetos";
 import type { Projeto } from "@/conteudo/tipos";
 import { Magnetico } from "../efeitos/Magnetico";
 import { Revelar } from "../efeitos/Revelar";
+import { Deslizante } from "../jornada/Deslizante";
+import { SEM_SUBIR } from "../jornada/deslize";
+import { ladoDaTela } from "../jornada/estacoes";
 import { EVENTO_ABRIR_PROJETO } from "../prompt/eventos";
 import { Imagem } from "../ui/Imagem";
 import { PainelProjeto } from "./PainelProjeto";
@@ -13,24 +16,25 @@ import { PainelProjeto } from "./PainelProjeto";
 /**
  * Estação de um projeto: a câmera assenta no nó enquanto o card fica parado no meio da tela.
  * A tela 3D fica de um lado e o card do outro, alternando a cada projeto.
+ * Em tela estreita, o card atravessa da direita para a esquerda (`Deslizante`).
  * Sem 3D, o card ocupa a largura e traz o print ao lado do texto.
  */
 function Estacao({ projeto, indice, aoAbrir }: { projeto: Projeto; indice: number; aoAbrir: () => void }) {
-  const telaADireita = indice % 2 === 0;
   return (
     <article
-      id={`projeto-${projeto.slug}`}
+      id={projeto.slug}
       data-trecho={`projeto-${projeto.slug}`}
       aria-labelledby={`titulo-${projeto.slug}`}
-      className="relative jornada:min-h-[150dvh]"
+      className="relative jornada:min-h-[150dvh] estreita:jornada:min-h-0"
     >
       <div
-        className={`mx-auto flex max-w-6xl px-5 py-6 jornada:sticky jornada:top-0 jornada:h-dvh jornada:items-center estreita:jornada:items-end estreita:jornada:pb-6 ${
-          telaADireita ? "lg:justify-start" : "lg:justify-end"
+        className={`mx-auto flex max-w-6xl px-5 py-6 jornada:sticky jornada:top-0 jornada:h-dvh jornada:items-center estreita:jornada:static estreita:jornada:block estreita:jornada:h-auto estreita:jornada:py-0 ${
+          ladoDaTela(indice) === "direita" ? "lg:justify-start" : "lg:justify-end"
         }`}
       >
         {/* Sem 3D não há tela ao lado: o card ocupa a largura, com o print ao lado do texto. */}
-        <Revelar className="vidro w-full rounded-card p-6 sm:p-7 lg:grid lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-10 jornada:lg:block jornada:lg:max-w-[460px]">
+        <Deslizante className="w-full jornada:lg:max-w-[460px]">
+        <Revelar className={`vidro w-full rounded-card p-6 sm:p-7 lg:grid lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-10 jornada:lg:block ${SEM_SUBIR}`}>
           <div className="mb-5 overflow-hidden rounded-interno border border-linha lg:mb-0 jornada:hidden">
             <Imagem imagem={projeto.capa} tamanhos="(min-width: 1024px) 560px, 100vw" className="w-full" />
           </div>
@@ -79,6 +83,7 @@ function Estacao({ projeto, indice, aoAbrir }: { projeto: Projeto; indice: numbe
           </div>
           </div>
         </Revelar>
+        </Deslizante>
       </div>
     </article>
   );
@@ -98,23 +103,7 @@ export function Projetos() {
   }, []);
 
   return (
-    <section aria-labelledby="titulo-projetos" className="relative">
-      {/* Travessia: uma sinapse longa entre o Vitto e os outros projetos. */}
-      <div
-        id="projetos"
-        data-trecho="travessia"
-        className="mx-auto flex max-w-6xl flex-col justify-center px-5 py-24 jornada:min-h-[100dvh] jornada:items-center jornada:text-center"
-      >
-        <Revelar className="veu">
-          <h2 id="titulo-projetos" className="titulo-secao max-w-[16ch] jornada:mx-auto">
-            Outros cinco projetos no ar.
-          </h2>
-          <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-texto-2 jornada:mx-auto">
-            Sites para profissionais de saúde, aplicações com API e um chat. Todos publicados e funcionando.
-          </p>
-        </Revelar>
-      </div>
-
+    <section aria-label="Outros projetos" className="relative">
       {projetos.map((p, i) => (
         <Estacao key={p.slug} projeto={p} indice={i} aoAbrir={() => setAberto(p)} />
       ))}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { luguys } from "@/conteudo/projetos";
 import { abrirProjeto, EVENTO_HABILIDADE, EVENTO_SUDO } from "../prompt/eventos";
 import type { Cena } from "./cena";
 import { indiceDe } from "./estacoes";
@@ -30,21 +31,26 @@ export function Jornada() {
     html.classList.add("jornada");
 
     // Trechos da página, na ordem das estações. Recoletados se a página mudar de tamanho.
-    let trechos: { el: HTMLElement; indice: number }[] = [];
+    let trechos: { el: HTMLElement; indice: number; miolo: HTMLElement | null }[] = [];
     const coletar = () => {
       trechos = Array.from(document.querySelectorAll<HTMLElement>("[data-trecho]"))
-        .map((t) => ({ el: t, indice: indiceDe(t.dataset.trecho ?? "") }))
+        .map((t) => ({ el: t, indice: indiceDe(t.dataset.trecho ?? ""), miolo: t.querySelector<HTMLElement>("[data-miolo]") }))
         .filter((t) => t.indice >= 0);
     };
     coletar();
-    const medir = () =>
-      progressoGlobal(
+    const medir = () => {
+      const estreita = window.innerWidth <= window.innerHeight;
+      return progressoGlobal(
         trechos.map((t) => {
           const r = t.el.getBoundingClientRect();
-          return { indice: t.indice, topo: r.top, altura: r.height };
+          // Tela estreita: as etapas do processo passam uma a uma, e a luz da cena acompanha esse miolo.
+          const m = estreita && r.height > 0 ? t.miolo?.getBoundingClientRect() : undefined;
+          const miolo = m && { de: (m.top - r.top) / r.height, ate: (m.bottom - r.top) / r.height };
+          return { indice: t.indice, topo: r.top, altura: r.height, miolo };
         }),
         window.innerHeight / 2,
       );
+    };
     // Foto do Sobre onde está agora (o invólucro dela não tem transformação, só opacidade).
     const alvoRetrato = () => {
       const r = document.querySelector<HTMLElement>("[data-alvo-retrato]")?.getBoundingClientRect();
@@ -89,7 +95,7 @@ export function Jornada() {
     const aoClicar = (e: MouseEvent) => {
       if (!cena || e.button !== 0 || (e.target as HTMLElement).closest(CLICAVEIS)) return;
       const slug = cena.telaEm(e.clientX, e.clientY);
-      if (slug && slug !== "vitto") abrirProjeto(slug);
+      if (slug && slug !== luguys.slug) abrirProjeto(slug);
     };
     let pendente = false;
     const aoMover = (e: PointerEvent) => {
@@ -99,7 +105,7 @@ export function Jornada() {
         pendente = false;
         const alvoClicavel = (e.target as HTMLElement | null)?.closest?.(CLICAVEIS);
         const slug = !alvoClicavel && cena ? cena.telaEm(e.clientX, e.clientY) : null;
-        html.classList.toggle("sobre-tela", Boolean(slug && slug !== "vitto"));
+        html.classList.toggle("sobre-tela", Boolean(slug && slug !== luguys.slug));
       });
     };
 

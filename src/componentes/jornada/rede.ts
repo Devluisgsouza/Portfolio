@@ -42,7 +42,7 @@ export function sorteador(semente: number) {
   };
 }
 
-/** Pontos únicos do caminho (estações repetidas, como os passos do Vitto, viram um só) com seu t médio. */
+/** Pontos únicos do caminho (estações repetidas, como os passos do case, viram um só) com seu t médio. */
 export function pontosDoCaminho(estacoes: readonly Estacao[]) {
   const pontos: { no: Vetor; soma: number; qtd: number }[] = [];
   estacoes.forEach((e, i) => {

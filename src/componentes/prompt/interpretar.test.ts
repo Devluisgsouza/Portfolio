@@ -15,7 +15,10 @@ describe("interpretar", () => {
     ["quais tecnologias você usa?", "habilidades"],
     ["como você usa IA?", "processo"],
     ["vibe coding", "processo"],
-    ["ver os projetos", "projetos"],
+    ["ver os projetos", "luguys"],
+    ["leve-me até a Luguys", "luguys"],
+    ["onde estão os projetos de demonstração?", "luguys-demonstracoes"],
+    ["qual o projeto principal?", "luguys"],
     ["quem é você", "sobre"],
     ["voltar ao início", "inicio"],
     ["leve-me até o Vitto", "vitto"],
@@ -23,17 +26,6 @@ describe("interpretar", () => {
     ["vai para as habilidades", "habilidades"],
   ])("'%s' rola até #%s", (entrada, alvo) => {
     expect(interpretar(entrada).acao).toEqual({ tipo: "rolar", alvo });
-  });
-
-  it.each([
-    ["abre o chat furia", "chat-furia"],
-    ["costs", "costs"],
-    ["me fala da Camila Lichand", "camila-lichand"],
-    ["coloproctologia", "coloproctologia"],
-    ["weather", "weather-city"],
-    ["leve-me até o Costs", "costs"],
-  ])("'%s' voa até a estação do projeto %s", (entrada, slug) => {
-    expect(interpretar(entrada).acao).toEqual({ tipo: "rolar", alvo: `projeto-${slug}` });
   });
 
   it("'copiar email' copia o e-mail", () => {
@@ -54,7 +46,7 @@ describe("interpretar", () => {
   it("ajuda lista os comandos sem ação", () => {
     const r = interpretar("ajuda");
     expect(r.acao).toEqual({ tipo: "nenhuma" });
-    expect(r.texto).toMatch(/projetos/);
+    expect(r.texto).toMatch(/luguys/);
   });
 
   it("pedido desconhecido ou vazio não faz nada e explica", () => {
@@ -63,7 +55,7 @@ describe("interpretar", () => {
   });
 
   it("nenhuma resposta usa travessão", () => {
-    for (const e of ["vitto", "contato", "processo", "habilidades", "projetos", "sobre", "inicio", "ajuda", "sudo", "costs", "xyz"]) {
+    for (const e of ["luguys", "vitto", "modelos", "contato", "processo", "habilidades", "projetos", "sobre", "inicio", "ajuda", "sudo", "xyz"]) {
       expect(interpretar(e).texto).not.toMatch(/[—–]/);
     }
   });

@@ -3,17 +3,18 @@
 import { ArrowUpRight, List, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
+import { VidroLiquido } from "../efeitos/VidroLiquido";
 
 export const LINKS = [
+  { href: "#luguys", rotulo: "Luguys" },
   { href: "#vitto", rotulo: "Vitto" },
-  { href: "#projetos", rotulo: "Projetos" },
   { href: "#processo", rotulo: "Processo" },
   { href: "#habilidades", rotulo: "Habilidades" },
   { href: "#sobre", rotulo: "Sobre" },
   { href: "#contato", rotulo: "Contato" },
 ];
 
-/** Cabeçalho em pílula de vidro, fixo no topo. No celular, menu em folha. */
+/** Cabeçalho em pílula de vidro líquido, fixo no topo. No celular, menu em folha. */
 export function Navegacao() {
   const [aberto, setAberto] = useState(false);
 
@@ -26,10 +27,8 @@ export function Navegacao() {
 
   return (
     <header className="fixed inset-x-0 top-3 px-3 sm:top-4" style={{ zIndex: "var(--z-cabecalho)" }}>
-      <nav
-        aria-label="Principal"
-        className="vidro mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-full pr-2 pl-5"
-      >
+      <nav aria-label="Principal" className="mx-auto max-w-6xl">
+        <VidroLiquido className="vidro-liquido flex h-14 items-center justify-between gap-4 rounded-full pr-2 pl-5">
         <a href="#inicio" className="font-titulo text-[17px] font-extrabold tracking-tight">
           Luis Souza<span className="text-lav-500">.</span>
         </a>
@@ -39,7 +38,7 @@ export function Navegacao() {
             <li key={l.href}>
               <a
                 href={l.href}
-                className="rounded-full px-3 py-2 text-sm text-texto-2 transition-colors hover:bg-lav-50/5 hover:text-texto"
+                className="rounded-full px-3 py-2 text-sm text-texto transition-colors hover:bg-lav-50/10"
               >
                 {l.rotulo}
               </a>
@@ -65,6 +64,7 @@ export function Navegacao() {
             {aberto ? <X className="size-5" /> : <List className="size-5" />}
           </button>
         </div>
+        </VidroLiquido>
       </nav>
 
       <AnimatePresence>
@@ -75,7 +75,7 @@ export function Navegacao() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="vidro mx-auto mt-2 max-w-6xl rounded-card p-2 md:hidden"
+            className="vidro-liquido mx-auto mt-2 max-w-6xl rounded-card p-2 md:hidden"
           >
             <ul>
               {LINKS.map((l) => (

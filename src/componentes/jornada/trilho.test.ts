@@ -2,7 +2,7 @@ import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { projetos } from "@/conteudo/projetos";
 import { ESTACOES, ancoraDe, indiceDe } from "./estacoes";
-import { FOV, assentar, enquadrar, poseNoProgresso, poses, progressoGlobal, progressoLocal } from "./trilho";
+import { FOV, assentar, enquadrar, poseNoProgresso, poses, ajustarMiolo, progressoGlobal, progressoLocal } from "./trilho";
 
 /** Onde o nó da estação aparece na tela (NDC: -1..1). */
 function ndc(aspecto: number, i: number) {
@@ -21,15 +21,16 @@ describe("estações", () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids[0]).toBe("inicio");
     expect(ids.at(-1)).toBe("contato");
-    expect(ids.filter((id) => id.startsWith("vitto-"))).toHaveLength(6);
+    expect(ids.filter((id) => id.startsWith("luguys-"))).toHaveLength(5);
     expect(ids.filter((id) => id.startsWith("projeto-"))).toEqual(projetos.map((p) => `projeto-${p.slug}`));
   });
 
   it("acham o índice pelo id e a âncora da seção", () => {
     expect(indiceDe("inicio")).toBe(0);
     expect(indiceDe("nao-existe")).toBe(-1);
-    expect(ancoraDe(ESTACOES[1]!)).toBe("vitto");
-    expect(ancoraDe(ESTACOES[indiceDe("travessia")]!)).toBe("projetos");
+    expect(ancoraDe(ESTACOES[1]!)).toBe("luguys");
+    expect(ancoraDe(ESTACOES[2]!)).toBe("luguys-modelos");
+    expect(ancoraDe(ESTACOES[indiceDe("projeto-vitto")]!)).toBe("vitto");
   });
 });
 
@@ -47,14 +48,13 @@ describe("enquadrar", () => {
   it("põe o objeto do lado combinado na tela larga", () => {
     const lado = (id: string) => ndc(16 / 9, indiceDe(id));
     expect(lado("inicio").x).toBeGreaterThan(0.3);
-    expect(lado(`projeto-${projetos[0]!.slug}`).x).toBeGreaterThan(0.3);
-    expect(lado(`projeto-${projetos[1]!.slug}`).x).toBeLessThan(-0.3);
-    expect(Math.abs(lado("travessia").x)).toBeLessThan(0.05);
+    expect(lado("luguys-problema").x).toBeGreaterThan(0.3);
+    expect(lado("projeto-vitto").x).toBeLessThan(-0.3);
     expect(lado("processo").y).toBeGreaterThan(0.3);
   });
 
   it("na tela estreita põe o objeto na metade de cima", () => {
-    for (const id of ["inicio", `projeto-${projetos[1]!.slug}`, "sobre"]) {
+    for (const id of ["inicio", "projeto-vitto", "sobre"]) {
       const p = ndc(390 / 844, indiceDe(id));
       expect(Math.abs(p.x)).toBeLessThan(0.05);
       expect(p.y).toBeGreaterThan(0.3);
@@ -84,7 +84,7 @@ describe("pose no progresso", () => {
   });
 
   it("desacelera nas paradas", () => {
-    const i = indiceDe("projeto-camila-lichand");
+    const i = indiceDe("projeto-vitto");
     const vel = (t: number) => poseNoProgresso(lista, t + 0.01).posicao.distanceTo(poseNoProgresso(lista, t).posicao);
     expect(vel(i + 0.5)).toBeLessThan(1e-6);
     expect(vel(i + 1)).toBeGreaterThan(vel(i + 0.6) + 0.1);
@@ -106,6 +106,21 @@ describe("progresso", () => {
     ];
     expect(progressoGlobal(trechos, 450)).toBeCloseTo(1 + 350 / 900);
     expect(progressoGlobal([], 450)).toBe(0);
+  });
+});
+
+describe("miolo do trecho", () => {
+  it("leva o miolo para 0,15..0,85 sem mexer nas pontas", () => {
+    expect(ajustarMiolo(0, 0.2, 0.9)).toBe(0);
+    expect(ajustarMiolo(0.2, 0.2, 0.9)).toBeCloseTo(0.15);
+    expect(ajustarMiolo(0.55, 0.2, 0.9)).toBeCloseTo(0.5);
+    expect(ajustarMiolo(0.9, 0.2, 0.9)).toBeCloseTo(0.85);
+    expect(ajustarMiolo(1, 0.2, 0.9)).toBeCloseTo(1);
+  });
+
+  it("ignora medida sem sentido", () => {
+    expect(ajustarMiolo(0.4, 0, 0)).toBe(0.4);
+    expect(ajustarMiolo(0.4, 0.5, 0.5)).toBe(0.4);
   });
 });
 

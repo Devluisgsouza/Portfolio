@@ -69,7 +69,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div className="preloader" aria-hidden>
           <div className="font-mono text-sm leading-7 text-lav-200">
             <p className="linha">&gt; iniciando luis.souza</p>
-            <p className="linha">&gt; carregando 6 projetos</p>
+            <p className="linha">&gt; carregando luguys e vitto</p>
             <p className="linha">&gt; conectando agentes de IA</p>
             <p className="linha text-lav-300">ok: pronto</p>
           </div>

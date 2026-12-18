@@ -92,7 +92,7 @@ export function Sobre() {
             </p>
             <p>
               Hoje meu trabalho é desenvolver com IA. Uso agentes para desenhar, escrever, testar e publicar produtos completos:
-              sites, landing pages, apps e SaaS como o Vitto.
+              sites, landing pages, apps e SaaS. É o que faço na Luguys, minha marca, e no Vitto.
             </p>
             <p>Sou dedicado e responsável, gosto de aprender tecnologia nova e trabalho bem em equipe. Desafio é o que me move.</p>
           </div>
