@@ -3,8 +3,18 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { categorias } from "@/conteudo/habilidades";
+import type { Habilidade } from "@/conteudo/tipos";
 import { Revelar } from "../efeitos/Revelar";
 import { focarHabilidade } from "../prompt/eventos";
+
+function Uso({ item }: { item: Habilidade }) {
+  return (
+    <p>
+      <span className="font-semibold text-lav-200">{item.nome}</span>
+      <span className="text-texto-2"> · usado em {item.usadoEm}</span>
+    </p>
+  );
+}
 
 /**
  * Habilidades: na jornada, cada área é um aglomerado de neurônios ao lado do painel;
@@ -66,7 +76,7 @@ export function Habilidades() {
                     role="tab"
                     id={`${base}-aba-${c.id}`}
                     aria-selected={ativo}
-                    aria-controls={`${base}-painel`}
+                    aria-controls={`${base}-painel-${c.id}`}
                     tabIndex={ativo ? 0 : -1}
                     onClick={() => escolher(i)}
                     onKeyDown={teclado}
@@ -88,50 +98,71 @@ export function Habilidades() {
               })}
             </div>
 
-            <div role="tabpanel" id={`${base}-painel`} aria-labelledby={`${base}-aba-${categoria.id}`}>
-              <ul className="flex flex-wrap gap-2.5 p-4 sm:p-5">
-                {categoria.itens.map((it, i) => (
-                  <li key={it.nome}>
-                    <button
-                      type="button"
-                      aria-pressed={foco === i}
-                      aria-label={it.icone ? it.nome : undefined}
-                      title={it.icone ? it.nome : undefined}
-                      onClick={() => setFoco(foco === i ? null : i)}
-                      onPointerEnter={(e) => e.pointerType === "mouse" && setFoco(i)}
-                      onFocus={() => setFoco(i)}
-                      className={
-                        it.icone
-                          ? `block size-12 rounded-[12px] transition-[scale,box-shadow] duration-200 active:scale-95 ${
-                              foco === i ? "scale-110 shadow-[0_0_0_2px_var(--color-lav-300)]" : ""
-                            }`
-                          : `h-12 rounded-[12px] border px-3.5 text-[13px] transition-colors ${
-                              foco === i
-                                ? "border-lav-300 bg-lav-500 text-fundo"
-                                : "border-linha-forte text-texto hover:border-lav-300 active:bg-lav-50/10"
-                            }`
-                      }
-                    >
-                      {it.icone ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- SVG local num export estático
-                        <img src={`/imagens/icones/${it.icone}.svg`} alt="" width={48} height={48} loading="lazy" className="size-full" />
-                      ) : (
-                        it.nome
-                      )}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <div className="border-t border-linha px-4 py-3.5 sm:px-5" aria-live="polite">
-                {item ? (
-                  <p className="text-[15px]">
-                    <span className="font-semibold text-lav-200">{item.nome}</span>
-                    <span className="text-texto-2"> · usado em {item.usadoEm}</span>
-                  </p>
-                ) : (
-                  <p className="text-[15px] text-texto-2">{categoria.descricao}</p>
-                )}
+            {/* Altura fixa: todas as áreas ocupam o mesmo lugar da grade, então o card tem sempre o
+                tamanho da maior. As escondidas ficam fora do teclado e do leitor de tela (`invisible`). */}
+            <div className="grid">
+              {categorias.map((c, k) => (
+                <div
+                  key={c.id}
+                  role="tabpanel"
+                  id={`${base}-painel-${c.id}`}
+                  aria-labelledby={`${base}-aba-${c.id}`}
+                  className={`[grid-area:1/1] ${k === indice ? "" : "invisible"}`}
+                >
+                  <ul className="flex flex-wrap gap-2.5 p-4 sm:p-5">
+                    {c.itens.map((it, i) => {
+                      const aceso = k === indice && foco === i;
+                      return (
+                        <li key={it.nome}>
+                          <button
+                            type="button"
+                            aria-pressed={aceso}
+                            aria-label={it.icone ? it.nome : undefined}
+                            onClick={() => setFoco(foco === i ? null : i)}
+                            onPointerEnter={(e) => e.pointerType === "mouse" && setFoco(i)}
+                            onFocus={() => setFoco(i)}
+                            className={
+                              it.icone
+                                ? `block size-12 rounded-[12px] transition-[scale,box-shadow] duration-200 active:scale-95 ${
+                                    aceso ? "scale-110 shadow-[0_0_0_2px_var(--color-lav-300)]" : ""
+                                  }`
+                                : `h-12 rounded-[12px] border px-3.5 text-[13px] transition-colors ${
+                                    aceso
+                                      ? "border-lav-300 bg-lav-500 text-fundo"
+                                      : "border-linha-forte text-texto hover:border-lav-300 active:bg-lav-50/10"
+                                  }`
+                            }
+                          >
+                            {it.icone ? (
+                              // eslint-disable-next-line @next/next/no-img-element -- SVG local num export estático
+                              <img src={`/imagens/icones/${it.icone}.svg`} alt="" width={48} height={48} loading="lazy" className="size-full" />
+                            ) : (
+                              it.nome
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            {/* Mesma ideia: os textos possíveis, invisíveis, reservam a altura do maior. */}
+            <div className="grid border-t border-linha px-4 py-3.5 text-[15px] sm:px-5">
+              <div aria-live="polite" className="[grid-area:1/1]">
+                {item ? <Uso item={item} /> : <p className="text-texto-2">{categoria.descricao}</p>}
               </div>
+              {categorias.map((c) => (
+                <div key={c.id} aria-hidden className="invisible grid [grid-area:1/1]">
+                  <p className="[grid-area:1/1]">{c.descricao}</p>
+                  {c.itens.map((it) => (
+                    <div key={it.nome} className="[grid-area:1/1]">
+                      <Uso item={it} />
+                    </div>
+                  ))}
+                </div>
+              ))}
             </div>
           </Revelar>
         </div>

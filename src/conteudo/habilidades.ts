@@ -1,7 +1,6 @@
 import type { CategoriaHabilidade } from "./tipos";
 
-/** A primeira categoria é a especialidade e aparece em destaque. */
-export const categorias: CategoriaHabilidade[] = [
+const base: CategoriaHabilidade[] = [
   {
     id: "ia",
     nome: "Desenvolvimento com IA",
@@ -79,3 +78,12 @@ export const categorias: CategoriaHabilidade[] = [
     ],
   },
 ];
+
+/**
+ * A primeira categoria é a especialidade e aparece em destaque.
+ * Em cada uma, as tecnologias com ícone vêm antes das que só têm o nome.
+ */
+export const categorias: CategoriaHabilidade[] = base.map((c) => ({
+  ...c,
+  itens: [...c.itens.filter((i) => i.icone), ...c.itens.filter((i) => !i.icone)],
+}));

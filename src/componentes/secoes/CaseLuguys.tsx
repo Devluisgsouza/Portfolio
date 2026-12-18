@@ -26,7 +26,7 @@ export function CaseLuguys() {
           id={k === 0 ? luguys.slug : `${luguys.slug}-${p.id}`}
           data-trecho={`${luguys.slug}-${p.id}`}
           // Tela estreita: o menu pousa no título, antes de o primeiro card entrar.
-          data-pouso-estreito={k === 0 ? 0.22 : undefined}
+          data-pouso-estreito={k === 0 ? 0.26 : undefined}
           className={`relative mx-auto flex max-w-6xl flex-col justify-center px-5 py-12 jornada:min-h-[100dvh] estreita:jornada:min-h-0 estreita:jornada:py-0 ${
             k === 0 ? "pt-24 jornada:min-h-[125dvh]" : ""
           } ${k === ultimo ? "jornada:min-h-[125dvh]" : ""}`}
@@ -35,9 +35,10 @@ export function CaseLuguys() {
             <div className="mb-8 estreita:jornada:mb-0 estreita:jornada:flex estreita:jornada:min-h-[80dvh] estreita:jornada:items-end">
               <Revelar className="veu max-w-[52ch]">
                 <p className="font-mono text-sm text-lav-300">Projeto principal · {luguys.tipo}</p>
+                {/* Geist, e não Syne: na Syne a cauda do "g" termina reta e o nome parece cortado. */}
                 <h2
                   id="titulo-luguys"
-                  className="mt-3 font-titulo text-[clamp(3rem,9vw,7rem)] leading-[0.9] font-extrabold tracking-[-0.04em]"
+                  className="mt-3 font-sans text-[clamp(3.75rem,10vw,8rem)] leading-[1.1] font-extrabold tracking-[-0.05em]"
                 >
                   <TextoDecodificado texto={luguys.nome} />
                 </h2>

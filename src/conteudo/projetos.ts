@@ -2,10 +2,10 @@ import type { Imagem, PassoCase, Projeto } from "./tipos";
 
 /** Prints gerados por `pnpm assets:projetos` em public/imagens/projetos/<slug>/. */
 function desktop(slug: string, nome: string, alt: string, altura = 900): Imagem {
-  return { base: `/imagens/projetos/${slug}/${nome}`, larguras: [720, 1440], alt, largura: 1440, altura };
+  return { base: `/imagens/projetos/${slug}/${nome}`, larguras: [720, 1440, 2160], alt, largura: 1440, altura };
 }
 function celular(slug: string, alt: string): Imagem {
-  return { base: `/imagens/projetos/${slug}/inicio-celular`, larguras: [390], alt, largura: 390, altura: 844 };
+  return { base: `/imagens/projetos/${slug}/inicio-celular`, larguras: [390, 780], alt, largura: 390, altura: 844 };
 }
 
 /* ───────────── Luguys: o projeto principal, contado como case ───────────── */

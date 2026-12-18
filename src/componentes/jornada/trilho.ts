@@ -35,7 +35,11 @@ export function enquadrar(e: Estacao, aspecto: number): Pose {
     centro: [0.95, 0.9],
     "topo-estreito": [0.9, 0.42],
   } as const;
-  const [fl, fa] = limites[lugar];
+  // As telas com print ficam menores: precisam de folga para a perspectiva e a inclinação do mouse
+  // não empurrarem a borda para fora da janela (o teste confere em várias proporções).
+  const tela = e.tipo === "case" || e.tipo === "projeto";
+  const folga = tela ? 0.87 : 1;
+  const [fl, fa] = limites[lugar].map((f) => f * folga) as [number, number];
   const distancia = Math.max(e.largura / (fl * 2 * TAN * aspecto), e.altura / (fa * 2 * TAN));
 
   const posicao = no.clone().addScaledVector(dir, distancia);
@@ -47,8 +51,9 @@ export function enquadrar(e: Estacao, aspecto: number): Pose {
   const meiaAltura = distancia * TAN;
   const meiaLargura = meiaAltura * aspecto;
   const alvo = no.clone();
-  if (lugar === "direita") alvo.addScaledVector(direita, -0.5 * meiaLargura);
-  if (lugar === "esquerda") alvo.addScaledVector(direita, 0.5 * meiaLargura);
+  const lado = tela ? 0.48 : 0.5;
+  if (lugar === "direita") alvo.addScaledVector(direita, -lado * meiaLargura);
+  if (lugar === "esquerda") alvo.addScaledVector(direita, lado * meiaLargura);
   if (lugar === "topo" || lugar === "topo-estreito") alvo.addScaledVector(cima, -0.48 * meiaAltura);
   return { posicao, alvo };
 }

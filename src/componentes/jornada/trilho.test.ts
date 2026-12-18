@@ -1,7 +1,8 @@
-import { PerspectiveCamera, Vector3 } from "three";
+import { Object3D, PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { projetos } from "@/conteudo/projetos";
-import { ESTACOES, ancoraDe, indiceDe } from "./estacoes";
+import { ESTACOES, TELA, ancoraDe, indiceDe } from "./estacoes";
+import { INCLINACAO, opacidadeDaTela } from "./telas";
 import { FOV, assentar, enquadrar, poseNoProgresso, poses, ajustarMiolo, progressoGlobal, progressoLocal } from "./trilho";
 
 /** Onde o nó da estação aparece na tela (NDC: -1..1). */
@@ -58,6 +59,45 @@ describe("enquadrar", () => {
       const p = ndc(390 / 844, indiceDe(id));
       expect(Math.abs(p.x)).toBeLessThan(0.05);
       expect(p.y).toBeGreaterThan(0.3);
+    }
+  });
+});
+
+describe("telas com print", () => {
+  /** Maior distância de um canto da tela 3D ao centro da janela (1 = borda), no pior lado do mouse. */
+  const alcance = (id: string, aspecto: number, t: number) => {
+    const e = ESTACOES[indiceDe(id)]!;
+    const p = poseNoProgresso(poses(ESTACOES, aspecto), indiceDe(id) + 0.5 + t);
+    const cam = new PerspectiveCamera(FOV, aspecto, 0.1, 5000);
+    cam.position.copy(p.posicao);
+    cam.lookAt(p.alvo);
+    cam.updateMatrixWorld();
+    let maior = 0;
+    for (const mouse of aspecto > 1 ? [-1, 0, 1] : [0]) {
+      const o = new Object3D();
+      o.position.set(...e.no);
+      o.lookAt(cam.position);
+      o.rotateY(mouse * INCLINACAO.y);
+      o.updateMatrixWorld();
+      for (const x of [-0.5, 0.5])
+        for (const y of [-0.5, 0.5]) {
+          const c = new Vector3(x * TELA.largura, y * TELA.altura, 0).applyMatrix4(o.matrixWorld).project(cam);
+          maior = Math.max(maior, Math.abs(c.x), Math.abs(c.y));
+        }
+    }
+    return maior;
+  };
+  const ids = ESTACOES.filter((e) => e.tipo === "case" || e.tipo === "projeto").map((e) => e.id);
+
+  it.each([390 / 844, 768 / 1024, 1280 / 720, 1440 / 900, 1920 / 950, 2560 / 1200])("cabem na janela com folga (proporção %f)", (aspecto) => {
+    for (const id of ids) expect(alcance(id, aspecto, 0), id).toBeLessThan(0.95);
+  });
+
+  it.each([390 / 844, 1280 / 720, 1920 / 950])("não saem pela lateral enquanto aparecem (proporção %f)", (aspecto) => {
+    for (const id of ["luguys-problema", "luguys-demonstracoes", "projeto-vitto"]) {
+      for (let t = -0.5; t <= 0.5; t += 0.01) {
+        if (opacidadeDaTela(Math.abs(t)) > 0.15) expect(alcance(id, aspecto, t), `${id} ${t}`).toBeLessThan(1);
+      }
     }
   });
 });

@@ -1,7 +1,7 @@
 export type Imagem = {
   /** Caminho sem a largura e a extensão: "/imagens/projetos/vitto/inicio" */
   base: string;
-  /** Larguras geradas em WebP (ex.: [720, 1440] → inicio-720.webp, inicio-1440.webp). */
+  /** Larguras geradas em WebP (ex.: [720, 1440, 2160] → inicio-720.webp, inicio-1440.webp…). */
   larguras: number[];
   alt: string;
   largura: number;

@@ -40,6 +40,15 @@ type Tela = {
   opacidade: number;
 };
 
+/** Inclinação máxima pelo mouse, em radianos. */
+export const INCLINACAO = { y: 0.16, x: 0.1 } as const;
+
+/**
+ * Opacidade da tela pela distância (em trechos) até a parada dela. Some enquanto a câmera ainda está
+ * quase parada: em pleno voo, o print sairia pela lateral da janela.
+ */
+export const opacidadeDaTela = (distancia: number) => 1 - suave(0.2, 0.34, distancia);
+
 const ASP_TELA = TELA.largura / TELA.altura;
 /** Formato da moldura para um print: print de celular ganha moldura de celular. */
 const aspMoldura = (asp: number) => (asp < 1 ? asp : ASP_TELA);
@@ -52,7 +61,7 @@ const suave = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-export function criarTelas(fontes: FonteTela[], cores: { fundo: Color; borda: Color }) {
+export function criarTelas(fontes: FonteTela[], cores: { fundo: Color; borda: Color }, anisotropia: number) {
   const carregador = new TextureLoader();
   const geometria = new PlaneGeometry(TELA.largura, TELA.altura);
   const raio = new Raycaster();
@@ -93,7 +102,7 @@ export function criarTelas(fontes: FonteTela[], cores: { fundo: Color; borda: Co
     tela.fonte.imagens.forEach((img, k) => {
       carregador.load(img.url, (tex) => {
         tex.colorSpace = SRGBColorSpace;
-        tex.anisotropy = 4;
+        tex.anisotropy = anisotropia;
         tela.texturas[k] = tex;
       });
     });
@@ -118,7 +127,7 @@ export function criarTelas(fontes: FonteTela[], cores: { fundo: Color; borda: Co
         const distancia = t < primeira ? primeira - t : t > ultima ? t - ultima : 0;
         if (distancia < 2.2) carregar(tela);
         // Só aparece no fim do trecho anterior: a 1ª tela do case não pode surgir ainda na abertura.
-        tela.opacidade = 1 - suave(0.3, 0.7, distancia);
+        tela.opacidade = opacidadeDaTela(distancia);
         tela.mesh.visible = tela.opacidade > 0.01;
         if (!tela.mesh.visible) continue;
 
@@ -149,9 +158,9 @@ export function criarTelas(fontes: FonteTela[], cores: { fundo: Color; borda: Co
         auxiliar.position.copy(tela.mesh.position);
         auxiliar.lookAt(camera.position);
         alvoQ.copy(auxiliar.quaternion);
-        inclinacao.setFromAxisAngle(EIXO_Y, mouse.x * 0.16);
+        inclinacao.setFromAxisAngle(EIXO_Y, mouse.x * INCLINACAO.y);
         alvoQ.multiply(inclinacao);
-        inclinacao.setFromAxisAngle(EIXO_X, -mouse.y * 0.1);
+        inclinacao.setFromAxisAngle(EIXO_X, -mouse.y * INCLINACAO.x);
         alvoQ.multiply(inclinacao);
         tela.mesh.quaternion.slerp(alvoQ, 1 - Math.pow(0.004, dt));
       }

@@ -9,7 +9,7 @@ import sharp from "sharp";
 
 const CHROME = process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const SAIDA = path.resolve("public/imagens/projetos");
-const DESKTOP = { width: 1440, height: 900, deviceScaleFactor: 1 };
+const DESKTOP = { width: 1440, height: 900, deviceScaleFactor: 2 };
 const CELULAR = { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -23,27 +23,6 @@ async function recusarCookies(page) {
     alvo?.click();
   });
   await espera(400);
-}
-
-async function clicarTexto(page, regex) {
-  await page.evaluate((fonte) => {
-    const re = new RegExp(fonte, "i");
-    const alvo = [...document.querySelectorAll("button, a")].find((b) => re.test(b.textContent ?? ""));
-    alvo?.click();
-  }, regex.source);
-}
-
-async function rolarAte(page, regex, deslocamento = 150) {
-  await page.evaluate(
-    (fonte, desl) => {
-      const re = new RegExp(fonte, "i");
-      const alvo = [...document.querySelectorAll("h1, h2, h3")].find((h) => re.test(h.textContent ?? ""));
-      if (alvo) window.scrollTo({ top: alvo.getBoundingClientRect().top + window.scrollY - desl, behavior: "instant" });
-    },
-    regex.source,
-    deslocamento,
-  );
-  await espera(1200);
 }
 
 /** Rola em passos (para disparar o que carrega tarde) até a seção com o id dado. */
@@ -68,18 +47,14 @@ const capturas = [
   { slug: "luguys", nome: "simulador", url: LUGUYS, vp: DESKTOP, extra: 3000, preparo: (p) => rolarAteId(p, "simulador") },
   { slug: "vitto", nome: "inicio", url: "https://vitto.ia.br/", vp: DESKTOP },
   { slug: "vitto", nome: "inicio-celular", url: "https://vitto.ia.br/", vp: CELULAR },
-  { slug: "vitto", nome: "whatsapp", url: "https://vitto.ia.br/funcionalidades", vp: DESKTOP, preparo: (p) => rolarAte(p, /atende pelo WhatsApp/) },
-  { slug: "vitto", nome: "prontuario", url: "https://vitto.ia.br/funcionalidades", vp: DESKTOP, preparo: (p) => rolarAte(p, /evolução se escreve/) },
-  { slug: "vitto", nome: "assistente", url: "https://vitto.ia.br/funcionalidades", vp: DESKTOP, preparo: (p) => rolarAte(p, /Pergunte ao Vi/) },
-  { slug: "vitto", nome: "gestao", url: "https://vitto.ia.br/funcionalidades", vp: DESKTOP, preparo: (p) => rolarAte(p, /^Financeiro$/) },
 ];
 
 async function salvarWebp(png, slug, nome, celular) {
   const pasta = path.join(SAIDA, slug);
   await mkdir(pasta, { recursive: true });
-  const larguras = celular ? [390] : [1440, 720];
+  const larguras = celular ? [780, 390] : [2160, 1440, 720];
   for (const w of larguras) {
-    await sharp(png).resize({ width: w }).webp({ quality: 78, effort: 6 }).toFile(path.join(pasta, `${nome}-${w}.webp`));
+    await sharp(png).resize({ width: w }).webp({ quality: 86, effort: 6 }).toFile(path.join(pasta, `${nome}-${w}.webp`));
   }
 }
 

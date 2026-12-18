@@ -23,3 +23,13 @@ O portfólio passa a ter uma hierarquia só: a Luguys é o trabalho principal, o
 
 - Nada inventado: os modelos da Luguys são demonstrativos, não clientes. Só o Vitto é "em uso real".
 - Sem número de modelos no texto: a lista cresce no site da Luguys.
+
+## Ajustes depois da primeira versão (18/12)
+
+- **Nome "Luguys" em Geist**: na Syne, a cauda do "g" termina reta em todos os pesos e o nome parece cortado.
+- **Estrelas do Processo**: as partículas do retrato do Sobre eram ligadas de uma vez no meio da etapa 3 e o brilho da tela ia de 48 para 83. Agora a opacidade delas segue as etapas.
+- **Vidro líquido em todo `.vidro`**: `LentesVidro` cria um filtro por elemento, só no Chromium do computador. Vale a regra de não desfocar no celular.
+- **Opacidade nunca no card de vidro**, só no conteúdo: no card, o vidro fica transparente e o contraste cai (medido: 3,6).
+- **Telas 3D com folga** para a inclinação do mouse, e esmaecendo antes de a câmera voar. O teste do trilho confere em 6 proporções.
+- **Nitidez**: prints em 2160 px (1440 no celular), desenhados na densidade da tela até 2x; a rede continua em até 1,5x no desktop.
+- **Habilidades**: ícones antes dos nomes e card de altura fixa, com todas as áreas no mesmo lugar da grade.

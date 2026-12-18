@@ -82,8 +82,14 @@ const suave = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** Etapas do processo, na fila de nós. */
+const ETAPAS = 5;
+/** O máximo que o aparelho oferecer, até 16 (o three limita sozinho). */
+const ANISOTROPIA = 16;
+
 const url = (img: Imagem, nivel: Nivel) => {
-  const w = nivel === "completo" ? Math.max(...img.larguras) : Math.min(...img.larguras);
+  // Celular: até 1440 px, o bastante para a tela dele sem pesar na memória de vídeo.
+  const w = Math.max(...img.larguras.filter((x) => nivel === "completo" || x <= 1440));
   return { url: `${img.base}-${w}.webp`, aspecto: img.largura / img.altura };
 };
 
@@ -113,6 +119,8 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
     uSilRaio: { value: 0.2 },
     uSilForca: { value: 0 },
   };
+  /** Tamanho máximo dos pontos: acompanha a densidade, para o teto valer o mesmo em pixels de CSS. */
+  const uTeto = { value: 1 };
   const comuns = {
     ...silencio,
     uTempo: { value: 0 },
@@ -132,6 +140,7 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
   const uNeuronios = {
     ...comuns,
     uEscala: { value: 1 },
+    uTeto,
     uTamanho: { value: completo ? 0.32 : 0.5 },
     uGrupo: { value: 0 },
     uFocoGrupo: { value: 0 },
@@ -219,7 +228,7 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
     if (e.tipo === "projeto") marcos.push({ p: atras(e.no, e.olhar, 3), tamanho: 40, chave: i, etapa: -1 });
   });
   const processo = ESTACOES[iProcesso]!;
-  const etapasPos: Vetor[] = Array.from({ length: 5 }, (_, k) => [processo.no[0] - 28 + k * 14, processo.no[1], processo.no[2]]);
+  const etapasPos: Vetor[] = Array.from({ length: ETAPAS }, (_, k) => [processo.no[0] - 28 + k * 14, processo.no[1], processo.no[2]]);
   etapasPos.forEach((p, k) => {
     marcos.push({ p, tamanho: 8, chave: iProcesso, etapa: k });
     if (k < 4) ligacoes.push({ a: p, b: etapasPos[k + 1]!, chave: iProcesso, etapa: k });
@@ -237,6 +246,7 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
     uTempo: comuns.uTempo,
     uEtapa: { value: 0 },
     uEscala: { value: 1 },
+    uTeto,
     uMedia: { value: COR.media },
     uClara: { value: COR.clara },
   };
@@ -284,7 +294,7 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
       return { slug: p.slug, no: ESTACOES[i]!.no, estacoes: [i], imagens: [url(p.capa, op.nivel)] };
     }),
   ];
-  const telas = criarTelas(fontes, { fundo: COR.superficie, borda: COR.lav300 });
+  const telas = criarTelas(fontes, { fundo: COR.superficie, borda: COR.lav300 }, ANISOTROPIA);
 
   // ── Retratos (abertura e Sobre) ──
   const mapa = await lerMapa("/imagens/retrato/mapa.png");
@@ -347,8 +357,11 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
   const ajustar = () => {
     const w = canvas.clientWidth || 1;
     const h = canvas.clientHeight || 1;
-    const dpr = Math.min(window.devicePixelRatio, completo ? 1.5 : 1.25);
-    renderer.setPixelRatio(dpr);
+    // Os prints são desenhados na densidade da janela (até 2x), para ficarem nítidos. No desktop, a rede
+    // e o brilho continuam em até 1,5x: são luz difusa e é neles que está o custo.
+    const janela = Math.min(window.devicePixelRatio, 2);
+    const dpr = completo ? Math.min(janela, 1.5) : janela;
+    renderer.setPixelRatio(janela);
     renderer.setSize(w, h, false);
     composer?.setPixelRatio(dpr);
     composer?.setSize(w, h);
@@ -357,6 +370,9 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
     lista = poses(ESTACOES, camera.aspect);
     // Pixels por unidade do mundo a 1 unidade de distância (tamanho dos pontos em perspectiva).
     const escala = (h * dpr) / (2 * Math.tan(((FOV / 2) * Math.PI) / 180));
+    uTeto.value = completo ? 1 : dpr / 1.25;
+    retratoInicio.uniforms.uTeto.value = uTeto.value;
+    retratoSobre.uniforms.uTeto.value = uTeto.value;
     uNeuronios.uEscala.value = escala;
     uMarcos.uEscala.value = escala;
     retratoInicio.uniforms.uEscala.value = escala;
@@ -510,13 +526,16 @@ export async function criarCena(canvas: HTMLCanvasElement, op: OpcoesCena): Prom
     silencio.uSilForca.value = retratoInicio.pontos.visible ? ri.uMontagem.value * (1 - ri.uDesfazer.value) : 0;
 
     // Retrato do Sobre: a rede se recompõe nele e some quando a foto começa a se formar em pixels.
-    if (Math.abs(tSuave - iSobre - 0.5) < 2) alinharRetratoSobre();
+    if (retratoSobre.pontos.visible) alinharRetratoSobre();
     const rs = retratoSobre.uniforms;
     rs.uTempo.value = tempo;
     rs.uDesfazer.value = 1 - suave(iSobre - 0.6, iSobre + 0.2, tSuave);
     // Em qualquer tela as partículas dão lugar à foto: no celular, o retrato atrás do texto atrapalharia a leitura.
-    rs.uOpacidade.value = 1 - suave(iSobre + 0.28, iSobre + 0.36, tSuave);
-    retratoSobre.pontos.visible = Math.abs(tSuave - iSobre - 0.5) < 2;
+    // Antes disso elas são estrelas da rede: acendem aos poucos, junto com as etapas do processo.
+    // (Ligadas de uma vez, o brilho da tela dobrava de repente no meio da etapa 3.)
+    const acesas = etapaDoProgresso(tSuave - iProcesso) / ETAPAS;
+    rs.uOpacidade.value = acesas * (1 - suave(iSobre + 0.28, iSobre + 0.36, tSuave));
+    retratoSobre.pontos.visible = acesas > 0 && tSuave < iSobre + 2.5;
     mouseNoRetrato(retratoSobre, dt);
 
     telas.atualizar(tSuave, camera, completo ? mouseSuave : PARADO, dt);

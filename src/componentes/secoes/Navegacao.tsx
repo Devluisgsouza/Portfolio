@@ -3,7 +3,6 @@
 import { ArrowUpRight, List, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { VidroLiquido } from "../efeitos/VidroLiquido";
 
 export const LINKS = [
   { href: "#luguys", rotulo: "Luguys" },
@@ -28,7 +27,7 @@ export function Navegacao() {
   return (
     <header className="fixed inset-x-0 top-3 px-3 sm:top-4" style={{ zIndex: "var(--z-cabecalho)" }}>
       <nav aria-label="Principal" className="mx-auto max-w-6xl">
-        <VidroLiquido className="vidro-liquido flex h-14 items-center justify-between gap-4 rounded-full pr-2 pl-5">
+        <div className="vidro vidro-claro flex h-14 items-center justify-between gap-4 rounded-full pr-2 pl-5">
         <a href="#inicio" className="font-titulo text-[17px] font-extrabold tracking-tight">
           Luis Souza<span className="text-lav-500">.</span>
         </a>
@@ -64,7 +63,7 @@ export function Navegacao() {
             {aberto ? <X className="size-5" /> : <List className="size-5" />}
           </button>
         </div>
-        </VidroLiquido>
+        </div>
       </nav>
 
       <AnimatePresence>
@@ -75,7 +74,7 @@ export function Navegacao() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="vidro-liquido mx-auto mt-2 max-w-6xl rounded-card p-2 md:hidden"
+            className="vidro mx-auto mt-2 max-w-6xl rounded-card p-2 md:hidden"
           >
             <ul>
               {LINKS.map((l) => (

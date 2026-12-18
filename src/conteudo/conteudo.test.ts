@@ -72,6 +72,13 @@ describe("habilidades", () => {
     expect([...usados].sort()).toEqual(readdirSync(path.join(publico, "imagens/icones")).sort());
   });
 
+  it("em cada área, as que têm ícone vêm antes das escritas", () => {
+    for (const c of categorias) {
+      const semIcone = c.itens.map((i) => !i.icone);
+      expect(semIcone).toEqual([...semIcone].sort((a, b) => Number(a) - Number(b)));
+    }
+  });
+
   it("não cita projeto que saiu do portfólio", () => {
     const usos = categorias.flatMap((c) => c.itens.map((i) => i.usadoEm)).join(" ");
     expect(usos).not.toMatch(/Camila|Weather|FURIA|Costs/);

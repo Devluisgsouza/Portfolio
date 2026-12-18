@@ -57,6 +57,7 @@ export const neuronioVertice = /* glsl */ `
   attribute float aSorte;
   uniform float uProgresso;
   uniform float uEscala;
+  uniform float uTeto;
   uniform float uTamanho;
   uniform float uGrupo;
   uniform float uFocoGrupo;
@@ -79,7 +80,7 @@ export const neuronioVertice = /* glsl */ `
     float sil = silencio(p);
     vAlfa *= sil;
     vBrilho = clamp(b, 0.0, 1.6) * sil;
-    gl_PointSize = clamp(uTamanho * (0.55 + vBrilho * 1.3) * uEscala / prof, 1.0, 36.0);
+    gl_PointSize = clamp(uTamanho * (0.55 + vBrilho * 1.3) * uEscala / prof, 1.0, 36.0 * uTeto);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -164,6 +165,7 @@ export const marcoVertice = /* glsl */ `
   uniform float uProgresso;
   uniform float uEtapa;
   uniform float uEscala;
+  uniform float uTeto;
   uniform float uTempo;
   varying float vAtivo;
   varying float vAlfa;
@@ -176,7 +178,7 @@ export const marcoVertice = /* glsl */ `
     float prof = -mv.z;
     vAlfa = smoothstep(2.0, 10.0, prof) * silencio(position);
     float respira = 1.0 + sin(uTempo * 1.6 + aChave) * 0.06;
-    gl_PointSize = clamp(aTamanho * (0.7 + ativo * 0.6) * respira * uEscala / prof, 2.0, 120.0);
+    gl_PointSize = clamp(aTamanho * (0.7 + ativo * 0.6) * respira * uEscala / prof, 2.0, 120.0 * uTeto);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -259,6 +261,8 @@ export const telaFragmento = /* glsl */ `
   uniform vec3 uFundo;
   uniform vec3 uBorda;
   varying vec2 vUv;
+  // Escolhe uma versão um pouco maior do print do que a automática: letra pequena sai mais nítida.
+  #define NITIDEZ -0.6
 
   // Print largo: cobre a tela alinhado ao topo. Print de celular: inteiro, no centro.
   vec4 amostrar(sampler2D t, float asp, float tem, vec2 uv) {
@@ -267,11 +271,11 @@ export const telaFragmento = /* glsl */ `
       float w = asp / uAspTela;
       float x = (uv.x - 0.5) / w + 0.5;
       if (x < 0.0 || x > 1.0) return vec4(uFundo, 1.0);
-      return texture2D(t, vec2(x, uv.y));
+      return texture2D(t, vec2(x, uv.y), NITIDEZ);
     }
     // Mais alto que a tela: cobre a largura e corta embaixo. Mais largo: corta os lados.
-    if (asp < uAspTela) return texture2D(t, vec2(uv.x, 1.0 - (1.0 - uv.y) * (asp / uAspTela)));
-    return texture2D(t, vec2(0.5 + (uv.x - 0.5) * (uAspTela / asp), uv.y));
+    if (asp < uAspTela) return texture2D(t, vec2(uv.x, 1.0 - (1.0 - uv.y) * (asp / uAspTela)), NITIDEZ);
+    return texture2D(t, vec2(0.5 + (uv.x - 0.5) * (uAspTela / asp), uv.y), NITIDEZ);
   }
 
   float caixa(vec2 p, vec2 b, float r) {
@@ -283,13 +287,15 @@ export const telaFragmento = /* glsl */ `
     vec2 p = (vUv - 0.5) * vec2(uAspTela, 1.0);
     float d = caixa(p, vec2(uAspTela * 0.5, 0.5), 0.045);
     if (d > 0.0) discard;
+    // O canvas não tem antisserrilhado: o contorno se suaviza aqui.
+    float contorno = smoothstep(0.0, -1.5 * fwidth(d), d);
     vec4 a = amostrar(uTexA, uAspA, uTemA, vUv);
     vec4 b = amostrar(uTexB, uAspB, uTemB, vUv);
     vec3 cor = mix(a.rgb, b.rgb, uMistura);
     // Fio de luz na borda.
     float borda = smoothstep(-0.012, 0.0, d);
     cor = mix(cor, uBorda, borda * 0.8);
-    gl_FragColor = vec4(cor, uOpacidade);
+    gl_FragColor = vec4(cor, uOpacidade * contorno);
     #include <colorspace_fragment>
   }
 `;
@@ -306,6 +312,7 @@ export const retratoVertice = /* glsl */ `
   uniform vec3 uMouse;
   uniform float uForca;
   uniform float uEscala;
+  uniform float uTeto;
   uniform float uTamanho;
   varying float vBrilho;
   varying float vAlfa;
@@ -330,7 +337,7 @@ export const retratoVertice = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     vBrilho = aBrilho;
     vAlfa = mix(0.35, 1.0, m) * smoothstep(1.5, 8.0, -mv.z);
-    gl_PointSize = clamp(uTamanho * (0.7 + aBrilho * 1.1 + empurra) * uEscala / -mv.z, 1.0, 16.0);
+    gl_PointSize = clamp(uTamanho * (0.7 + aBrilho * 1.1 + empurra) * uEscala / -mv.z, 1.0, 16.0 * uTeto);
     gl_Position = projectionMatrix * mv;
   }
 `;

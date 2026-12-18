@@ -108,58 +108,39 @@
 }
 
 @layer components {
-  /* Vidro: fundo translúcido, borda clara e um fio de luz no topo. */
+  /* Vidro líquido: cabeçalho, cards e botões de vidro.
+     Base (celular e tablet): sem desfoque, porque o 3D atrás é redesenhado a cada quadro; fundo quase
+     opaco com os brilhos de borda. Com mouse e tela larga: translúcido e fosco; no Chromium, LentesVidro
+     acrescenta a refração na borda. A tinta escura garante a leitura mesmo com uma estrela atrás do texto. */
   .vidro {
-    background: linear-gradient(180deg, rgb(221 208 255 / 0.07), rgb(221 208 255 / 0.025));
+    --vidro-tinta: 0.66;
+    --vidro-desfoque: 10px;
+    background: linear-gradient(180deg, rgb(34 25 62 / 0.95), rgb(17 11 34 / 0.92));
     border: 1px solid var(--color-linha);
-    box-shadow: inset 0 1px 0 rgb(245 242 255 / 0.07);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0.5px rgb(245 242 255 / 0.38),
+      inset 0 -1px 0.5px rgb(150 113 246 / 0.45),
+      inset 1px 0 0.5px rgb(221 208 255 / 0.14),
+      inset -1px 0 0.5px rgb(221 208 255 / 0.14),
+      inset 0 0 22px rgb(221 208 255 / 0.06),
+      0 14px 36px -16px rgb(11 7 24 / 0.8);
   }
-  /* Tela estreita com a jornada: o 3D passa por trás dos cards (linhas, telas, retrato).
-     O vidro fica quase opaco para o texto não disputar com a cena. */
-  @media (max-aspect-ratio: 1/1) {
-    html.jornada .vidro {
-      background:
-        linear-gradient(180deg, rgb(221 208 255 / 0.07), rgb(221 208 255 / 0.025)),
-        rgb(11 7 24 / 0.86);
+  @media (min-width: 64rem) and (hover: hover) {
+    .vidro {
+      background: linear-gradient(180deg, rgb(34 25 62 / var(--vidro-tinta)), rgb(13 8 28 / var(--vidro-tinta)));
+      /* Sem a versão -webkit- à mão: com as duas, o build guarda só a prefixada e Chrome e Firefox ficam sem desfoque. */
+      backdrop-filter: blur(var(--vidro-desfoque)) saturate(1.6);
+    }
+    /* Cabeçalho: texto curto, pode ser mais transparente. */
+    .vidro-claro {
+      --vidro-tinta: 0.5;
+      --vidro-desfoque: 3px;
     }
   }
   @media (prefers-reduced-transparency: reduce) {
     .vidro {
       background: var(--color-superficie-2);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-    }
-  }
-
-  /* Vidro líquido do cabeçalho. Celular: sem desfoque (o 3D atrás é redesenhado a cada quadro),
-     fundo quase opaco com os mesmos brilhos de borda. Com mouse e tela larga: vidro fosco;
-     no Chromium, o componente VidroLiquido troca por refração na borda. */
-  .vidro-liquido {
-    background: linear-gradient(180deg, rgb(40 29 72 / 0.96), rgb(18 12 36 / 0.94));
-    box-shadow:
-      inset 0 1px 0.5px rgb(245 242 255 / 0.45),
-      inset 0 -1px 0.5px rgb(150 113 246 / 0.5),
-      inset 1px 0 0.5px rgb(221 208 255 / 0.16),
-      inset -1px 0 0.5px rgb(221 208 255 / 0.16),
-      inset 0 0 18px rgb(221 208 255 / 0.07),
-      0 10px 30px -12px rgb(11 7 24 / 0.8);
-  }
-  @media (min-width: 64rem) and (hover: hover) {
-    .vidro-liquido {
-      background: linear-gradient(180deg, rgb(40 29 72 / 0.62), rgb(11 7 24 / 0.5));
-      /* Sem a versão -webkit- à mão: com as duas, o build guarda só a prefixada e o Firefox fica sem desfoque. */
-      backdrop-filter: blur(14px) saturate(1.6);
-    }
-    .vidro-liquido[data-refracao] {
-      background: linear-gradient(180deg, rgb(40 29 72 / 0.5), rgb(11 7 24 / 0.5));
-    }
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .vidro-liquido {
-      background: var(--color-superficie-2);
-      /* Vence também o filtro que o componente põe no style. */
+      /* Vence também o filtro que LentesVidro põe no style. */
       backdrop-filter: none !important;
     }
   }

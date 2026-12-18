@@ -88,6 +88,7 @@ export function MapaJornada() {
                 </button>
                 <span
                   aria-hidden
+                  data-sem-lente
                   className={`vidro pointer-events-none absolute right-6 rounded-full px-2.5 py-1 font-mono text-[11px] whitespace-nowrap opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100 ${
                     atual ? "text-lav-200" : "text-texto-2"
                   }`}

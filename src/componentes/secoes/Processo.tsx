@@ -58,7 +58,9 @@ export function Processo() {
             return (
               <Deslizante key={etapa.titulo} como="li" altura="curta">
               <Revelar atraso={0.1 + i * 0.08} className={`relative h-full estreita:jornada:h-auto ${SEM_SUBIR}`}>
-                <div className={`vidro h-full rounded-card p-4 transition-opacity duration-500 ${destaque ? "opacity-100" : "opacity-45"}`}>
+                {/* Só o conteúdo esmaece: opacidade no card deixaria o vidro transparente e o texto disputaria com as estrelas. */}
+                <div className={`vidro h-full rounded-card transition-colors duration-500 ${destaque ? "border-linha-forte" : ""}`}>
+                <div className={`p-4 transition-opacity duration-500 ${destaque ? "opacity-100" : "opacity-75"}`}>
                 <p className="font-mono text-xs text-lav-300" aria-hidden>
                   {String(i + 1).padStart(2, "0")}
                 </p>
@@ -79,6 +81,7 @@ export function Processo() {
                       {linha}
                     </motion.p>
                   ))}
+                </div>
                 </div>
                 </div>
               </Revelar>

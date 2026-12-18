@@ -95,6 +95,7 @@ export function criarRetrato(o: OpcoesRetrato) {
     uMouse: { value: new Vector3(999, 999, 0) },
     uForca: { value: 0 },
     uEscala: { value: 1 },
+    uTeto: { value: 1 },
     uTamanho: { value: tamanhoBase },
     uOpacidade: { value: 1 },
     uEscura: { value: o.cores.escura },
